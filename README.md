@@ -203,6 +203,10 @@ hdiutil create -volname LDB_Measure -srcfolder dist/LDB_Measure.app \
                -ov -format UDZO dist/LDB_Measure.dmg
 ```
 
+The app icon (`ikonki/app.png`, `packaging/LDB_Measure.icns`,
+`packaging/LDB_Measure.ico`) is drawn by `packaging/make_icons.py`; the
+outputs are committed, so re-run the script only after changing the drawing.
+
 The recipe bundles `ikonki/` and `Monospace.ttf` and resolves them through
 `respath.resource_path()`; `respath.py` also decides where `settings.txt`
 lives. `multiprocessing.freeze_support()` runs first in `__main__` so a frozen

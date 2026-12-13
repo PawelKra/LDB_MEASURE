@@ -2,6 +2,7 @@ import logging
 import os
 import sys
 from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QMainWindow, QApplication
 
 from ui_LDB_Measure import Ui_MainWindow
@@ -150,6 +151,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setOrganizationName('LDB')
     app.setApplicationName('LDB_Measure')
+    app.setWindowIcon(QIcon(resource_path('ikonki/app.png')))
     # before any window exists: widgets take their texts when built
     i18n.install(app, ReadConfig(user_config_file()).lang)
 

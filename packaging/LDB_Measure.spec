@@ -23,6 +23,10 @@ ROOT = Path(SPECPATH).resolve().parent          # SPECPATH == <repo>/packaging
 _v = os.environ.get("LDB_VERSION", "0.0.0")
 VERSION = _v[1:] if _v.startswith("v") else _v
 
+# app icon, rendered by packaging/make_icons.py
+ICON_MAC = str(ROOT / "packaging" / "LDB_Measure.icns")
+ICON_WIN = str(ROOT / "packaging" / "LDB_Measure.ico")
+
 # read-only assets that the app loads at run time via respath.resource_path()
 datas = [
     (str(ROOT / "ikonki"), "ikonki"),
@@ -76,7 +80,7 @@ if sys.platform == "darwin":
         console=False,
         argv_emulation=False,
         target_arch=None,               # native: x86_64 on macos-13, arm64 on macos-14
-        icon=None,
+        icon=ICON_MAC,
     )
     coll = COLLECT(
         exe, a.binaries, a.datas,
@@ -86,7 +90,7 @@ if sys.platform == "darwin":
     app = BUNDLE(
         coll,
         name="LDB_Measure.app",
-        icon=None,
+        icon=ICON_MAC,
         bundle_identifier="org.ldb.ldbmeasure",
         version=VERSION,
         info_plist={
@@ -103,5 +107,5 @@ else:
         name="LDB_Measure",
         console=False,
         upx=False,
-        icon=None,
+        icon=ICON_WIN,
     )
