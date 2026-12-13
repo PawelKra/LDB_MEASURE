@@ -51,11 +51,20 @@ def test_catalogue_matches_the_sources(tmp_path):
     pylupdate6 (see i18n.py)."""
     from PyQt6.lupdate import lupdate
 
-    ts = tmp_path / 'ldb_pl.ts'
-    shutil.copy(i18n.catalogue_path('pl'), ts)
+    # lupdate records each source relative to the .ts, which fails when the
+    # two sit on different Windows drives (tmp on C:, checkout on D: on CI),
+    # so the sources are copied next to the catalogue copy
     sources = [p for p in glob.glob('*.py') + glob.glob('dendro/*.py')
                if not p.startswith('ui_')] + glob.glob('ui_*.ui')
-    lupdate(sources, [str(ts)], no_obsolete=True)
+    for src in sources:
+        dst = tmp_path / src
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, dst)
+    ts = tmp_path / 'i18n' / 'ldb_pl.ts'
+    ts.parent.mkdir()
+    shutil.copy(i18n.catalogue_path('pl'), ts)
+    lupdate([str(tmp_path / s) for s in sources], [str(ts)],
+            no_obsolete=True)
     assert set(_messages(ts)) == set(_messages(i18n.catalogue_path('pl')))
 
 

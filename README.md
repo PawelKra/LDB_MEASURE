@@ -173,7 +173,7 @@ Supported counters:
 | artifact | runner |
 |----------|--------|
 | `LDB_Measure-windows-x64.exe`  | `windows-latest` |
-| `LDB_Measure-macos-arm64.dmg`  | `macos-14` (Apple Silicon) |
+| `LDB_Measure-macos-arm64.dmg`  | `macos-15` (Apple Silicon) |
 
 * **Tag `v*`** (`git tag v0.1.0 && git push origin v0.1.0`) - runs the tests,
   builds both, and attaches them to a **draft** GitHub Release for you to

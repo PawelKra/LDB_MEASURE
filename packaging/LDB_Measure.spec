@@ -79,7 +79,7 @@ if sys.platform == "darwin":
         name="LDB_Measure",
         console=False,
         argv_emulation=False,
-        target_arch=None,               # native: x86_64 on macos-13, arm64 on macos-14
+        target_arch=None,               # native: arm64 on the macos-15 runner
         icon=ICON_MAC,
     )
     coll = COLLECT(

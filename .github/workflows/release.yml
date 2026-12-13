@@ -22,7 +22,7 @@ jobs:
         include:
           - os: windows-latest
             asset: LDB_Measure-windows-x64.exe
-          - os: macos-14            # Apple Silicon
+          - os: macos-15            # Apple Silicon (macos-14 is retired)
             asset: LDB_Measure-macos-arm64.dmg
           # Intel macOS (macos-13) is intentionally not built - GitHub's
           # Intel runners are being retired and sit unschedulable for hours.
