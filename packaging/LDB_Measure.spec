@@ -27,6 +27,7 @@ VERSION = _v[1:] if _v.startswith("v") else _v
 datas = [
     (str(ROOT / "ikonki"), "ikonki"),
     (str(ROOT / "Monospace.ttf"), "."),
+    (str(ROOT / "i18n"), "i18n"),           # UI translations (.ts, see i18n.py)
 ]
 binaries = []
 

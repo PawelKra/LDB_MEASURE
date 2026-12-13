@@ -1,12 +1,14 @@
 import logging
 
 from PyQt6.QtWidgets import QTableWidgetItem, QMessageBox
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QCoreApplication
 from user_decorators import UserDecorators
 from ccres_window import Results
 import classes
 
 logger = logging.getLogger(__name__)
+
+translate = QCoreApplication.translate
 
 
 class PanelMeasurements:
@@ -37,9 +39,10 @@ class PanelMeasurements:
         selected, rows = self.selected_twmeas_rows()
         if selected != 1:
             msgBox = QMessageBox()
-            msgBox.setText('For continue, there should be selected '
-                           'one sample from measurement panel!'
-                           )
+            msgBox.setText(translate(
+                'PanelMeasurements',
+                'For continue, there should be selected '
+                'one sample from measurement panel!'))
             msgBox.exec()
             return
 
@@ -48,7 +51,9 @@ class PanelMeasurements:
         seq = self.stack.get('s', name)
         if seq is None:
             msgBox = QMessageBox()
-            msgBox.setText('Sequence "%s" is not in the database.' % name)
+            msgBox.setText(translate(
+                'PanelMeasurements',
+                'Sequence "%s" is not in the database.') % name)
             msgBox.exec()
             return
 
@@ -89,7 +94,8 @@ class PanelMeasurements:
         except (KeyError, ValueError) as err:
             logger.exception("crossdating failed")
             msgBox = QMessageBox()
-            msgBox.setText('Crossdating could not run: %s' % err)
+            msgBox.setText(translate(
+                'PanelMeasurements', 'Crossdating could not run: %s') % err)
             msgBox.exec()
 
     @UserDecorators.should_be_closed
@@ -100,7 +106,8 @@ class PanelMeasurements:
         selected, rows = self.selected_twmeas_rows()
         if selected < 2:
             msgBox = QMessageBox()
-            msgBox.setText('Select at least two samples to average.')
+            msgBox.setText(translate(
+                'PanelMeasurements', 'Select at least two samples to average.'))
             msgBox.exec()
             return
         names = [self.ui.tableWidget_meas.item(i, 0).text() for i in rows]

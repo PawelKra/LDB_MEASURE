@@ -1,4 +1,7 @@
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QMessageBox, QWidget
+
+translate = QCoreApplication.translate
 
 
 class UserDecorators:
@@ -7,9 +10,9 @@ class UserDecorators:
             if not self.opened:
                 return meth(self)
             msgBox = QMessageBox()
-            msgBox.setText(
-                'Please end measuring session of current sequence'
-            )
+            msgBox.setText(translate(
+                'UserDecorators',
+                'Please end measuring session of current sequence'))
             msgBox.exec()
         return wrap
 
@@ -18,9 +21,9 @@ class UserDecorators:
             if self.opened:
                 return meth(self)
             msgBox = QMessageBox()
-            msgBox.setText(
-                'Firstly, start new sequence from Measurements panel'
-            )
+            msgBox.setText(translate(
+                'UserDecorators',
+                'Firstly, start new sequence from Measurements panel'))
             msgBox.exec()
         return wrap
 

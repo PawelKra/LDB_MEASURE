@@ -1,10 +1,13 @@
 import os
 from user_decorators import UserDecorators
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QTableWidgetItem, QWidget, QFileDialog, \
     QMessageBox, QTableWidget
 
 import classes
 from dendro import io as dio
+
+translate = QCoreApplication.translate
 
 
 class PanelSample:
@@ -17,8 +20,8 @@ class PanelSample:
         '''
         if not self.saved:
             ret = QMessageBox.question(
-                self, 'Write sample',
-                'Save current measures?',
+                self, translate('PanelSample', 'Write sample'),
+                translate('PanelSample', 'Save current measures?'),
                 QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
             )
             if ret == QMessageBox.StandardButton.Yes:
@@ -40,9 +43,8 @@ class PanelSample:
 
         QWidget.setFocus(self.ui.pushButton_new_sequence)
         self.redraw_chart()
-        self.ui.statusbar.showMessage(
-            'New sample created, ready for measurements'
-        )
+        self.ui.statusbar.showMessage(translate(
+            'PanelSample', 'New sample created, ready for measurements'))
 
     def reset_tW_attr(self):
         '''resets tableWidget_attr to default values of header from sett class
@@ -51,7 +53,8 @@ class PanelSample:
         self.ui.tableWidget_attr.clear()
         self.ui.tableWidget_attr.setColumnCount(1)
         self.ui.tableWidget_attr.setRowCount(len(self.setts.headers))
-        self.ui.tableWidget_attr.setHorizontalHeaderLabels(['Value'])
+        self.ui.tableWidget_attr.setHorizontalHeaderLabels(
+            [translate('PanelSample', 'Value')])
         self.ui.tableWidget_attr.setVerticalHeaderLabels(self.setts.headers)
         self.ui.tableWidget_attr.setAlternatingRowColors(True)
         self.ui.tableWidget_attr.setSortingEnabled(False)
@@ -85,7 +88,8 @@ class PanelSample:
         '''
         if str(self.ui.tableWidget_attr.item(0, 0).text()) == '---':
             msgBox = QMessageBox()
-            msgBox.setText('Set proper name for sample! (KeyCode)')
+            msgBox.setText(translate(
+                'PanelSample', 'Set proper name for sample! (KeyCode)'))
             msgBox.exec()
             return False
 
@@ -149,8 +153,8 @@ class PanelSample:
 
         if True in list(map(os.path.exists, rpaths+mpaths)):
             ret = QMessageBox.question(
-                self, 'Overwrite samples',
-                'Overwrite measures?',
+                self, translate('PanelSample', 'Overwrite samples'),
+                translate('PanelSample', 'Overwrite measures?'),
                 QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
             )
             if ret == QMessageBox.StandardButton.No:
@@ -159,7 +163,8 @@ class PanelSample:
         fmt = dio.format_for(ext)
         if fmt is None or fmt.writer is None:
             msgBox = QMessageBox()
-            msgBox.setText('Cannot save to "%s" files.' % ext)
+            msgBox.setText(
+                translate('PanelSample', 'Cannot save to "%s" files.') % ext)
             msgBox.exec()
             return False
 
@@ -176,15 +181,15 @@ class PanelSample:
 
         self.saved = True
 
-        self.ui.statusbar.showMessage('Sample saved')
+        self.ui.statusbar.showMessage(translate('PanelSample', 'Sample saved'))
         # if in testing skip showing measseages
         if len(self.test_samples) > 0:
             return True
 
         msgBox = QMessageBox()
-        msgBox.setText("Saved: "+str(len(mdict.keys()))+' means, ' +
-                       str(len(rdict.keys()))+' samples;'
-                       )
+        msgBox.setText(
+            translate('PanelSample', 'Saved: %d means, %d samples')
+            % (len(mdict), len(rdict)))
         msgBox.exec()
         return True
 
@@ -195,9 +200,10 @@ class PanelSample:
             dial = QFileDialog()
             paths, filters = dial.getOpenFileNames(
                 self,
-                'Open Files',
+                translate('PanelSample', 'Open Files'),
                 self.setts.def_cat,
-                'Supported (*.fh *.av* *.pos *.rwl)'
+                translate('PanelSample', 'Supported files')
+                + ' (*.fh *.av* *.pos *.rwl)'
             )
         else:
             paths = self.test_samples
@@ -222,7 +228,8 @@ class PanelSample:
 
         if len(samps) > 20:
             msgBox = QMessageBox()
-            msgBox.setText('You can open only 20 samples')
+            msgBox.setText(
+                translate('PanelSample', 'You can open only 20 samples'))
             msgBox.exec()
             return
 
@@ -231,5 +238,4 @@ class PanelSample:
 
         self.saved = False
         self.ui.statusbar.showMessage(
-            'Loaded '+str(len(samps.keys()))+' samples'
-        )
+            translate('PanelSample', 'Loaded %d samples') % len(samps))

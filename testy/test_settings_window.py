@@ -139,3 +139,26 @@ def test_modify_config(qtbot):
     assert win.ui.tableWidget_headers.item(4, 0).text() == 'test99'
     assert win.setts.headers == ['KeyCode', 'Species',
                                  'test2', 'test5', 'test3', 'test1', 'test99']
+
+
+def test_language_combo_shows_and_stores_the_setting(qtbot):
+    conf = ReadConfig('')
+    conf.lang = 'pl'
+    win = sett_window.SettWindow(conf)
+    qtbot.addWidget(win)
+    cb = win.ui.comboBox_lang
+
+    assert [cb.itemData(i) for i in range(cb.count())] == ['auto', 'en', 'pl']
+    assert cb.currentData() == 'pl'
+
+    cb.setCurrentIndex(cb.findData('en'))
+    win.write_changes(trun=True)
+    assert conf.lang == 'en'
+
+
+def test_unknown_language_setting_shows_system_default(qtbot):
+    conf = ReadConfig('')
+    conf.lang = 'xx'
+    win = sett_window.SettWindow(conf)
+    qtbot.addWidget(win)
+    assert win.ui.comboBox_lang.currentData() == 'auto'

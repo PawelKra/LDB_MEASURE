@@ -90,3 +90,13 @@ def test_write_config_round_trips(tmp_path):
     assert back.impulses == 80
     assert back.def_cat == '/srv/rings'
     assert back.headers == ['KeyCode', 'Species', 'Site', 'Elevation']
+
+
+def test_language_defaults_to_auto_and_round_trips(tmp_path):
+    assert ReadConfig('').lang == 'auto'
+    out = tmp_path / 'lang.cfg'
+    c = ReadConfig(str(out))
+    c.lang = 'pl'
+    c.write_config()
+    assert 'LANG|pl' in out.read_text().splitlines()
+    assert ReadConfig(str(out)).lang == 'pl'

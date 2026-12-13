@@ -1,7 +1,10 @@
 from PyQt6.QtWidgets import QMenu, QInputDialog
 from PyQt6.QtGui import QCursor, QAction
+from PyQt6.QtCore import QCoreApplication
 import matplotlib
 import classes
+
+translate = QCoreApplication.translate
 
 
 class PanelChart:
@@ -115,26 +118,25 @@ class PanelChart:
         selrows, others = self.selected_twmeas_rows()
         self.menu = QMenu(self)
         if selrows != 1:
-            remiderAction = QAction(
-                'Select just/only one sample to edit!', self
-            )
+            remiderAction = QAction(translate(
+                'PanelChart', 'Select just/only one sample to edit!'), self)
             self.menu.addAction(remiderAction)
         else:
-            deleteAction = QAction('Delete', self)
+            deleteAction = QAction(translate('PanelChart', 'Delete'), self)
             deleteAction.triggered.connect(lambda: self.delete_slot(event))
-            changeAction = QAction('Modify', self)
+            changeAction = QAction(translate('PanelChart', 'Modify'), self)
             changeAction.triggered.connect(lambda: self.change_slot(event))
-            addAction = QAction('Add', self)
+            addAction = QAction(translate('PanelChart', 'Add'), self)
             addAction.triggered.connect(lambda: self.add_slot(event))
             self.menu.addAction(deleteAction)
             self.menu.addAction(addAction)
             self.menu.addAction(changeAction)
 
         self.menu.addSeparator()
-        undoAction = QAction('Undo ring edit', self)
+        undoAction = QAction(translate('PanelChart', 'Undo ring edit'), self)
         undoAction.setEnabled(bool(undo_stack))
         undoAction.triggered.connect(self.undo_edit)
-        redoAction = QAction('Redo ring edit', self)
+        redoAction = QAction(translate('PanelChart', 'Redo ring edit'), self)
         redoAction.setEnabled(bool(redo_stack))
         redoAction.triggered.connect(self.redo_edit)
         self.menu.addAction(undoAction)
@@ -188,34 +190,42 @@ class PanelChart:
     def undo_edit(self):
         undo_stack, redo_stack = self._edit_history()
         if not undo_stack:
-            self.ui.statusbar.showMessage('Nothing to undo')
+            self.ui.statusbar.showMessage(
+                translate('PanelChart', 'Nothing to undo'))
             return
         snap = undo_stack.pop()
         current = self._snapshot(snap['name'])
         if current is None or not self._restore(snap):
             self.ui.statusbar.showMessage(
-                'Cannot undo: sample %s is gone' % snap['name'])
+                translate('PanelChart', 'Cannot undo: sample %s is gone')
+                % snap['name'])
             return
         redo_stack.append(current)
-        self.ui.statusbar.showMessage('Undid ring edit on ' + snap['name'])
+        self.ui.statusbar.showMessage(
+            translate('PanelChart', 'Undid ring edit on %s') % snap['name'])
 
     def redo_edit(self):
         undo_stack, redo_stack = self._edit_history()
         if not redo_stack:
-            self.ui.statusbar.showMessage('Nothing to redo')
+            self.ui.statusbar.showMessage(
+                translate('PanelChart', 'Nothing to redo'))
             return
         snap = redo_stack.pop()
         current = self._snapshot(snap['name'])
         if current is None or not self._restore(snap):
             self.ui.statusbar.showMessage(
-                'Cannot redo: sample %s is gone' % snap['name'])
+                translate('PanelChart', 'Cannot redo: sample %s is gone')
+                % snap['name'])
             return
         undo_stack.append(current)
-        self.ui.statusbar.showMessage('Redid ring edit on ' + snap['name'])
+        self.ui.statusbar.showMessage(
+            translate('PanelChart', 'Redid ring edit on %s') % snap['name'])
 
-    def _edit_ring(self, event, mutate, verb):
+    def _edit_ring(self, event, mutate, message):
         '''Run ``mutate(smp)`` on the one selected sample; if it changed the
-        ring list, record an undo snapshot and refresh the UI.'''
+        ring list, record an undo snapshot and refresh the UI.
+        ``message`` is the status-bar text, with ``%s`` for the sample name
+        and ``%d`` for the year.'''
         sel, rows = self.selected_twmeas_rows()
         if sel != 1:
             return
@@ -232,13 +242,13 @@ class PanelChart:
         self.saved = False
         self.sync_db_to_twmeas()
         self.ui.statusbar.showMessage(
-            '%s increment in %s (at year %d)'
-            % (verb, name, int(round(event.xdata))))
+            message % (name, int(round(event.xdata))))
 
     def delete_slot(self, event):
         year = int(round(event.xdata, 0))
         self._edit_ring(
-            event, lambda smp: smp.delete_year_measurement(year), 'Deleted')
+            event, lambda smp: smp.delete_year_measurement(year),
+            translate('PanelChart', 'Deleted increment in %s (at year %d)'))
 
     def add_slot(self, event):
         sel, rows = self.selected_twmeas_rows()
@@ -251,12 +261,14 @@ class PanelChart:
         year = int(round(event.xdata, 0))
         val = smp.measure_from_year(year)
         val, ok = QInputDialog.getInt(
-            self, 'Add value in year', 'Value in micrometers (mm*100):',
+            self, translate('PanelChart', 'Add value in year'),
+            translate('PanelChart', 'Value in hundredths of a mm (mm*100):'),
             value=val, min=1, max=99999, step=1)
         if ok and int(val) > 0:
             self._edit_ring(
                 event,
-                lambda smp: smp.add_year_measurement(year, val), 'Added')
+                lambda smp: smp.add_year_measurement(year, val),
+                translate('PanelChart', 'Added increment in %s (at year %d)'))
 
     def change_slot(self, event):
         sel, rows = self.selected_twmeas_rows()
@@ -269,13 +281,15 @@ class PanelChart:
         year = int(round(event.xdata, 0))
         val = smp.measure_from_year(year)
         val, ok = QInputDialog.getInt(
-            self, 'Change increment', 'Value in micrometers (mm*100):',
+            self, translate('PanelChart', 'Change increment'),
+            translate('PanelChart', 'Value in hundredths of a mm (mm*100):'),
             value=val, min=1, max=99999, step=1)
         if ok and int(val) > 0:
             self._edit_ring(
                 event,
                 lambda smp: smp.update_year_measurement(year, int(val)),
-                'Changed')
+                translate('PanelChart',
+                          'Changed increment in %s (at year %d)'))
 
     def onMouseMove(self, event):
         if event.xdata is None:

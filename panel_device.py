@@ -1,7 +1,10 @@
 from user_decorators import UserDecorators
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtGui import QTextCursor
 import classes
+
+translate = QCoreApplication.translate
 
 
 class PanelDevice:
@@ -92,10 +95,11 @@ class PanelDevice:
         if not self.testrun:
             if self.dev.status == 0:
                 msgBox = QMessageBox()
-                msgBox.setText('NO DEVICE FOUND!\n'
-                               '(Please check if COM port didn\'t changed)\n'
-                               '(Please check cables)'
-                               )
+                msgBox.setText(translate(
+                    'PanelDevice',
+                    'NO DEVICE FOUND!\n'
+                    '(Please check if COM port didn\'t changed)\n'
+                    '(Please check cables)'))
                 msgBox.exec()
                 return False
             else:

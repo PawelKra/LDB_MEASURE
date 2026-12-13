@@ -1,6 +1,10 @@
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QInputDialog, \
-    QFileDialog
+    QFileDialog, QMessageBox
 from ui_LDB_Settings import Ui_Dialog
+import i18n
+
+translate = QCoreApplication.translate
 
 
 class SettWindow(QDialog):
@@ -21,6 +25,14 @@ class SettWindow(QDialog):
         else:
             self.ui.comboBox_device.setCurrentIndex(1)
 
+        # language: 'auto' first, then every shipped language by its own name
+        cb = self.ui.comboBox_lang
+        cb.addItem(translate('SettWindow', 'System default'),
+                   i18n.AUTO)
+        for code, label in i18n.LANGUAGES:
+            cb.addItem(label, code)
+        cb.setCurrentIndex(max(0, cb.findData(self.setts.lang)))
+
         self.update_tw_header()
 
         self.ui.pushButton_defdir.clicked.connect(self.choose_dir)
@@ -38,7 +50,8 @@ class SettWindow(QDialog):
         self.ui.tableWidget_headers.blockSignals(True)
         self.ui.tableWidget_headers.clear()
         self.ui.tableWidget_headers.setColumnCount(1)
-        self.ui.tableWidget_headers.setHorizontalHeaderLabels(['Attribute'])
+        self.ui.tableWidget_headers.setHorizontalHeaderLabels(
+            [translate('SettWindow', 'Attribute')])
         self.ui.tableWidget_headers.setRowCount(len(self.setts.headers)-2)
         self.ui.tableWidget_headers.setAlternatingRowColors(True)
 
@@ -50,7 +63,9 @@ class SettWindow(QDialog):
 
     def add_definition(self, text=False):
         if text is False:
-            qtext, ok = QInputDialog.getText(self, 'Value', 'Attribute Name:')
+            qtext, ok = QInputDialog.getText(
+                self, translate('SettWindow', 'Value'),
+                translate('SettWindow', 'Attribute Name:'))
             text = str(qtext)
         if text != '':
             rowcnt = self.ui.tableWidget_headers.rowCount()
@@ -136,6 +151,8 @@ class SettWindow(QDialog):
         self.setts.port = str(self.ui.lineEdit_com.text())
         self.setts.impulses = int(self.ui.lineEdit_imp.text())
         self.setts.def_cat = str(self.ui.g_sample_lineEdit.text())
+        old_lang = self.setts.lang
+        self.setts.lang = self.ui.comboBox_lang.currentData()
 
         rowcnt = self.ui.tableWidget_headers.rowCount()
         htemp = []
@@ -149,12 +166,19 @@ class SettWindow(QDialog):
             self.setts.write_config()
 
             self.overwritten = True
+            if self.setts.lang != old_lang:
+                msgBox = QMessageBox()
+                msgBox.setText(translate(
+                    'SettWindow',
+                    'The new language will be used after LDB_Measure is '
+                    'restarted.'))
+                msgBox.exec()
         self.close()
 
     def choose_dir(self):
         dir = str(QFileDialog.getExistingDirectory(
             self,
-            'Choose Directory:',
+            translate('SettWindow', 'Choose Directory:'),
             self.setts.def_cat,
             QFileDialog.Option.ShowDirsOnly
             | QFileDialog.Option.DontResolveSymlinks

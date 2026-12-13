@@ -1,6 +1,7 @@
 import logging
 import os
 import sys
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QMainWindow, QApplication
 
 from ui_LDB_Measure import Ui_MainWindow
@@ -16,6 +17,9 @@ from panel_measurements import PanelMeasurements
 from panel_device import PanelDevice
 from panel_chart import PanelChart
 from sett_window import SettWindow
+import i18n
+
+translate = QCoreApplication.translate
 
 
 class LDB_Form(QMainWindow,
@@ -97,12 +101,14 @@ class LDB_Form(QMainWindow,
         # initialize all structures and set program ready to go
         self.new_sample()
         if self.setts.loaded:
-            self.ui.statusbar.showMessage('Ready to work!')
+            self.ui.statusbar.showMessage(
+                translate('LDB_Form', 'Ready to work!'))
         else:
             # fresh install: no counter port / device type set yet
-            self.ui.statusbar.showMessage(
+            self.ui.statusbar.showMessage(translate(
+                'LDB_Form',
                 'No settings found - open Settings to set the counter '
-                'port / device type')
+                'port / device type'))
 
     def clear_forms(self):
         '''Clear all forms in MainWindows and sets all for new sample
@@ -127,7 +133,8 @@ class LDB_Form(QMainWindow,
             self.ui.lineEdit_cat_means.setText(self.setts.def_cat)
             self.ui.lineEdit_cat_samples.setText(self.setts.def_cat)
             self.new_sample()
-            self.ui.statusbar.showMessage('New settings deployed!')
+            self.ui.statusbar.showMessage(
+                translate('LDB_Form', 'New settings deployed!'))
 
 
 if __name__ == "__main__":
@@ -143,6 +150,8 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setOrganizationName('LDB')
     app.setApplicationName('LDB_Measure')
+    # before any window exists: widgets take their texts when built
+    i18n.install(app, ReadConfig(user_config_file()).lang)
 
     # ship our own monospace so the crossdate report renders the same on a
     # machine that has no "Monospace" family installed

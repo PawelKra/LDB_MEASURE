@@ -1,6 +1,9 @@
 import os
 
+from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QFileDialog, QMessageBox
+
+translate = QCoreApplication.translate
 
 
 class PanelPlaces:
@@ -12,15 +15,15 @@ class PanelPlaces:
         d = QFileDialog()
         b = self.setts.def_cat
         dir_m = d.getExistingDirectory(
-            self, 'Choose directory:', b, QFileDialog.Option.ShowDirsOnly
+            self, translate('PanelPlaces', 'Choose directory:'), b, QFileDialog.Option.ShowDirsOnly
         )
         if dir_m in ['', None, 'None', 'NULL', '/']:
             return
         self.ui.lineEdit_cat_means.setText(dir_m)
 
         answ = QMessageBox.question(
-            self, "Set sample dir",
-            'Create/set R catalog in Mean path?',
+            self, translate('PanelPlaces', 'Set sample dir'),
+            translate('PanelPlaces', 'Create/set R catalog in Mean path?'),
             QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
         if answ == QMessageBox.StandardButton.Yes:
             dir_r = os.path.join(dir_m, 'R')
@@ -30,4 +33,5 @@ class PanelPlaces:
         else:
             self.ui.lineEdit_cat_samples.setText(dir_m)
 
-        self.ui.statusbar.showMessage('Setup dirs for work')
+        self.ui.statusbar.showMessage(
+            translate('PanelPlaces', 'Setup dirs for work'))

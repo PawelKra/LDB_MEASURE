@@ -1,11 +1,19 @@
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QFileDialog, QMessageBox
 from PyQt6.QtGui import QFont, QColor
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QCoreApplication
 from ui_LDB_Ccresults import Ui_Dialog
 from ccopt_window import Options
 import classes
 import matplotlib
 import datetime
+
+translate = QCoreApplication.translate
+
+# names of the Options dialog's grouping choices, by index. The saved report
+# stays in English whatever the UI language, so it does not read them back
+# from the (translated) combo box.
+GROUPING_NAMES = ('All Samples & Reference', 'Sample & All Reference',
+                  'Sample & Reference')
 
 
 class Results(QDialog):
@@ -108,7 +116,8 @@ class Results(QDialog):
         '''saves txt in file pointed by user'''
         testrun = False
         if p2f in [False, '']:
-            p2f = QFileDialog.getSaveFileName(self, 'Save Report as:', '')[0]
+            p2f = QFileDialog.getSaveFileName(
+                self, translate('Results', 'Save Report as:'), '')[0]
         else:
             testrun = True
 
@@ -120,7 +129,7 @@ class Results(QDialog):
 
         if not testrun:
             msgBox = QMessageBox()
-            msgBox.setText('Report saved!')
+            msgBox.setText(translate('Results', 'Report saved!'))
             msgBox.exec()
 
     def user_doubleclick(self, row, col):
@@ -193,7 +202,7 @@ class Results(QDialog):
             'Date/Time: '+self.dt0.isoformat()[:-7],
             'Job time: '+str(dd.seconds)+' seconds',
             'Minimu Left|Right ovl = 25',
-            'Grouping: '+self.frm.ui.comboBox_opt.itemText(self.grp),
+            'Grouping: '+GROUPING_NAMES[self.grp],
         ]
 
         result = result_head + result

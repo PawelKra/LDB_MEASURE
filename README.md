@@ -2,9 +2,9 @@
 
 Desktop software for dendrochronological measurement of tree-ring widths.
 You crank a rotary encoder mounted on a measuring stage under a stereo
-microscope; a counter turns encoder steps into micrometres, and LDB_MEASURE
-records ring after ring, draws the curve, cross-dates series against
-references, and builds mean chronologies.
+microscope; a counter turns encoder steps into hundredths of a millimetre,
+and LDB_MEASURE records ring after ring, draws the curve, cross-dates series
+against references, and builds mean chronologies.
 
 To measure you need the hardware: stereo microscope, a measuring stage with a
 rotary encoder, and a supported counter (see **Connecting the counter**).
@@ -93,10 +93,12 @@ On a fresh install there is no file yet and the status bar says so - open
 * **Counter type** - `wo` (WoBIT) or `pi` (AGH); see below
 * **COM** - the serial port / device path
 * **impulses / mm** - encoder resolution, used to convert steps to
-  micrometres (e.g. `800`)
+  hundredths of a millimetre (e.g. `800`)
 * **Default Directory** - where Open / Save start
 * **Header Definitions** - extra metadata columns for each series (saved only
   in the `.fh` format)
+* **Interface language** - *System default* (follows the operating system),
+  English or Polski; a change applies the next time the app starts
 
 ### settings.txt format
 
@@ -109,6 +111,7 @@ PORT|/dev/cu.usbserial-1420 # serial port
 ST|800                      # impulses per mm
 E|KeyCode,Species,Site      # extra per-series metadata columns
 S|/home/you/rings           # default catalogue
+LANG|auto                   # UI language: auto | en | pl
 ```
 
 ---
@@ -204,6 +207,21 @@ The recipe bundles `ikonki/` and `Monospace.ttf` and resolves them through
 `respath.resource_path()`; `respath.py` also decides where `settings.txt`
 lives. `multiprocessing.freeze_support()` runs first in `__main__` so a frozen
 build's cross-dating worker processes do not relaunch the GUI.
+
+### Translations
+
+The UI is written in English; other languages live in `i18n/ldb_<lang>.ts`
+(Qt Linguist format, read directly by `i18n.py` - no `.qm` build step). After
+adding or changing a user-visible string, refresh the catalogue and fill in
+the new entries (Qt Linguist, or any text editor):
+
+```bash
+pylupdate6 --no-obsolete $(git ls-files '*.py' | grep -v -E '^(testy|packaging)/|^ui_') \
+           ui_LDB_*.ui -ts i18n/ldb_pl.ts
+```
+
+`testy/test_i18n.py` fails while the catalogue is out of date or has
+untranslated entries.
 
 ---
 
