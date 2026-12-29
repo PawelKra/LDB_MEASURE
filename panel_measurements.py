@@ -59,6 +59,9 @@ class PanelMeasurements:
 
         self.opened = seq  # set current seq to update measures later
         self.update_textedit_meas()
+        # pre-fill the last heartwood ring so end_sequence re-anchors the
+        # sapwood to the series start (rings added now are sapwood)
+        self.ui.lineEdit_sapwood.setText(seq.sapwood_index_text())
         self.saved = False
 
     @UserDecorators.should_be_closed
@@ -104,10 +107,12 @@ class PanelMeasurements:
         adds new sequence to database
         '''
         selected, rows = self.selected_twmeas_rows()
-        if selected < 2:
+        # a mean of a single sample is allowed on purpose: it is saved to
+        # the means catalogue, apart from the samples
+        if selected < 1:
             msgBox = QMessageBox()
             msgBox.setText(translate(
-                'PanelMeasurements', 'Select at least two samples to average.'))
+                'PanelMeasurements', 'Select at least one sample to average.'))
             msgBox.exec()
             return
         names = [self.ui.tableWidget_meas.item(i, 0).text() for i in rows]
@@ -160,7 +165,7 @@ class PanelMeasurements:
             str(mseq.DateBegin()),
             str(mseq.DateEnd()),
             str(mseq.Length()),
-            str(mseq.SapWood()),
+            mseq.sapwood_index_text(),
             str(mseq.pith_growth()),
             str(mseq.export_meta('Refs')),
             str(mseq.export_meta('LabNotes')),
@@ -186,7 +191,8 @@ class PanelMeasurements:
         for bb in [list(range(x.topRow(), x.bottomRow()+1)) for x in rng]:
             rows += bb
 
-        return len(rows), sorted(list(set(rows)))
+        rows = sorted(set(rows))      # overlapping ranges count a row once
+        return len(rows), rows
 
     def sync_twmeas_to_db(self, row=-1, col=-1):
         '''called when user changed something in tableWidget_meas, and it
@@ -221,8 +227,23 @@ class PanelMeasurements:
                 )
 
         if col == 4:
+            # shown / edited as the last heartwood ring number, stored as a
+            # sapwood ring count
+            seq = self.stack.base['s'][self.order[row]]
             txt = self.ui.tableWidget_meas.item(row, col).text()
-            self.stack.base['s'][self.order[row]].set_meta('SapWood', int(txt))
+            try:
+                seq.set_sapwood_index(txt)
+                self.redraw_chart()          # bold sapwood trace moved
+            except ValueError:
+                msgBox = QMessageBox()
+                msgBox.setText(translate(
+                    'PanelMeasurements',
+                    'Sapwood: "%s" is not a ring number between 0 and %d '
+                    '(the last heartwood ring, counted from the start of '
+                    'the series).') % (txt, seq.Length()))
+                msgBox.exec()
+            # normalised value (or the old one back after bad input)
+            twi = QTableWidgetItem(seq.sapwood_index_text())
         if col == 5:
             txt = self.ui.tableWidget_meas.item(row, col).text()
             self.stack.base['s'][self.order[row]].set_meta('Bark', txt)
@@ -252,7 +273,7 @@ class PanelMeasurements:
             twi.setFlags(Qt.ItemFlag.ItemIsEditable
                          | Qt.ItemFlag.ItemIsSelectable)
             self.ui.tableWidget_meas.setItem(self.order.index(smp), 3, twi)
-            twi = QTableWidgetItem(str(st[smp].export_meta('SapWood')))
+            twi = QTableWidgetItem(st[smp].sapwood_index_text())
             self.ui.tableWidget_meas.setItem(self.order.index(smp), 4, twi)
 
         self.ui.tableWidget_meas.blockSignals(False)

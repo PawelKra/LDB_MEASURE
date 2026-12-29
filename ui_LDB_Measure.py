@@ -247,7 +247,8 @@ class Ui_MainWindow(object):
         self.pushButton_end_measures.setText(_translate("MainWindow", "End of session"))
         self.pushButton_clean.setText(_translate("MainWindow", "clean"))
         self.label_4.setText(_translate("MainWindow", "Sapwood"))
-        self.label_5.setText(_translate("MainWindow", "Begin:"))
+        self.label_5.setText(_translate("MainWindow", "After:"))
+        self.lineEdit_sapwood.setToolTip(_translate("MainWindow", "Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)"))
         self.pushButton_sapwood_beg.setText(_translate("MainWindow", "enter ring no."))
         self.pushButton_delete_measure.setText(_translate("MainWindow", "Delete last \n"
 "measure"))

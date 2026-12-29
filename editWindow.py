@@ -13,6 +13,8 @@ from matplotlib.ticker import MultipleLocator
 import matplotlib.pyplot as pyplot
 import copy
 
+from classes import is_sapwood_key
+
 
 class edycja_proby(QDialog):
     def __init__(self, sample, defpol={}, defpol_order=[], parent=None):
@@ -131,7 +133,8 @@ class edycja_proby(QDialog):
                                if k not in self.sample.forb_keys)
 
         for val in add_table:
-            if val not in self.headers:
+            # the 'SapWood' row above covers SapWoodRings / legacy SapWood
+            if val not in self.headers and not is_sapwood_key(val):
                 self.headers.append(val)
         self.headers.remove('measurements')
 
@@ -139,7 +142,14 @@ class edycja_proby(QDialog):
         # Dodaj wartosci wierszow dla tabeli naglowka proby
         self.p_naglowek.blockSignals(True)
         for i, val in enumerate(self.headers):
-            if self.sample.export_meta(val):
+            if val == 'SapWood':
+                # shown as the last heartwood ring number from the start
+                idx = self.sample.sapwood_index_text()
+                # remembered so odczytaj_dane can tell a user edit from the
+                # value computed for the current length
+                self._sw_shown = idx if idx else '---'
+                komorka = QTableWidgetItem(self._sw_shown)
+            elif self.sample.export_meta(val):
                 komorka = QTableWidgetItem(str(self.sample.export_meta(val)))
             else:
                 komorka = QTableWidgetItem('---')
@@ -225,9 +235,12 @@ class edycja_proby(QDialog):
         else:
             target = self.org_sample
 
+        sapwood = None
         for i, head in enumerate(self.headers):
             ins = self.p_naglowek.item(i, 0).text()
-            if head not in ['Length'] and ins not in ['---', 0]:
+            if head == 'SapWood':
+                sapwood = ins            # applied once the length is known
+            elif head not in ['Length'] and ins not in ['---', 0]:
                 target.set_meta(
                     head,
                     ins
@@ -252,6 +265,19 @@ class edycja_proby(QDialog):
                     check = 'notOk'
 
         target.update_measurements(measurements)
+        if target is not self.sample:
+            # the working copy already holds the sapwood count (kept in step
+            # by przerysuj_wykres); bring it up to date and take it over
+            self.odczytaj_dane()
+            target.set_sapwood(self.sample.SapWood())
+        # only a value the user changed is re-anchored to the new length;
+        # otherwise ring edits keep the stored sapwood count
+        elif sapwood is not None and sapwood != getattr(self, '_sw_shown',
+                                                        sapwood):
+            try:
+                target.set_sapwood_index('' if sapwood == '---' else sapwood)
+            except ValueError:
+                pass                     # bad input: keep the stored value
         if redraw == 1:
             self.wpisz_pomiary()
 

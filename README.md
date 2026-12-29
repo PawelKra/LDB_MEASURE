@@ -151,12 +151,19 @@ Supported counters:
    counter. Turn the encoder one ring at a time and press **Read measure**
    (or the space bar) to append each width. **Delete last measure** drops the
    most recent; **clean** clears the current session.
-2. Optionally mark the first sapwood ring with **enter ring no.** - on
-   **End of session** it is stored as a sapwood-ring *count*.
+2. Optionally mark the first sapwood ring with **enter ring no.** (press it
+   right after reading that ring), or type the value. The *Sapwood* field and
+   the table's SapWood column show the number of the **last heartwood ring,
+   counted from the start of the series** - 130 rings with 10 sapwood rings
+   show `120`. Empty means no sapwood. **Continue** pre-fills the field, so
+   rings added later count as sapwood. `.fh` files store the Heidelberg/TSAP
+   standard `SapWoodRings=<count>` (`10` here); the old `SapWood=` key is
+   still read but no longer written.
 3. **End of session** commits the series to the table and the chart.
 4. Select rows and use **Crossdate** to correlate them (against each other,
-   or a loaded reference set) or **Mean from selected** (needs two or more)
-   to build a mean chronology.
+   or a loaded reference set) or **Mean from selected** to build a mean
+   chronology (a mean of a single sample is allowed; means are saved to the
+   means catalogue).
 5. Edit individual rings from the chart: right-click a curve with exactly one
    series selected -> *Delete / Add / Modify*, plus *Undo / Redo ring edit*.
 6. **Save** writes the series; the format dropdown picks the on-disk format
