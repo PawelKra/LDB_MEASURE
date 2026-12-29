@@ -124,3 +124,21 @@ def test_editor_divide_splits_a_ring(editor, no_modals, mocker):
 
     assert editor.sample.measurements()[:2] == [4, 6]      # 10 -> 4 + 6
     assert editor.sample.Length() == 13
+
+
+def test_sapwood_row_shows_and_takes_the_last_heartwood_ring(qtbot, no_modals):
+    from editWindow import edycja_proby
+    seq = classes.Sequence({'KeyCode': 'X', 'DateBegin': 100,
+                            'measurements': list(range(10, 22)),
+                            'SapWoodRings': 4})            # 12 rings
+    dlg = edycja_proby(seq)
+    qtbot.addWidget(dlg)
+    assert 'SapWoodRings' not in dlg.headers           # one sapwood row only
+    row = dlg.headers.index('SapWood')
+    dlg.updateHeaderTable()
+    assert dlg.p_naglowek.item(row, 0).text() == '8'
+
+    dlg.p_naglowek.item(row, 0).setText('10')
+    dlg.odczytaj_dane(origin='org')
+
+    assert seq.SapWood() == 2

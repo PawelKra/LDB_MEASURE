@@ -501,7 +501,7 @@
               </rect>
              </property>
              <property name="text">
-              <string>Begin:</string>
+              <string>After:</string>
              </property>
             </widget>
             <widget class="QLineEdit" name="lineEdit_sapwood">
@@ -512,6 +512,9 @@
                <width>61</width>
                <height>32</height>
               </rect>
+             </property>
+             <property name="toolTip">
+              <string>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</string>
              </property>
              <property name="font">
               <font>

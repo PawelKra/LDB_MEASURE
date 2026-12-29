@@ -151,3 +151,33 @@ def test_load_refuses_more_than_twenty_samples(main_window, no_modals, mocker):
 
     assert main_window.order == []
     assert 'only 20' in box.call_args[0][0].lower()
+
+
+def test_save_writes_sapwood_as_sapwoodrings_and_a_one_sample_mean(
+        main_window, no_modals, tmp_path, select_rows):
+    """Column 4 holds the last heartwood ring; the file gets the standard
+    SapWoodRings count. A mean of one sample goes to the means catalogue."""
+    smpl, means = tmp_path / 'R', tmp_path / 'M'
+    smpl.mkdir()
+    means.mkdir()
+    load_one(main_window)                             # 35 rings
+    tw = main_window.ui.tableWidget_meas
+    tw.setItem(0, 4, QTableWidgetItem('25'))          # emits cellChanged
+    assert main_window.stack['s']['R1'].SapWood() == 10
+    select_rows(tw, 0)
+    main_window.create_mean()
+    assert main_window.order == ['R1', 'M1']
+    main_window.ui.lineEdit_cat_samples.setText(str(smpl))
+    main_window.ui.lineEdit_cat_means.setText(str(means))
+    name_cell(main_window, 's')
+
+    assert main_window.save_sample() is True
+
+    for path in (smpl / 's_R.fh', means / 's.fh'):
+        lines = path.read_text().splitlines()
+        assert 'SapWoodRings=10' in lines
+        assert not any(ln.startswith('SapWood=') for ln in lines)
+    mean = classes.read_fh([str(means / 's.fh')])['s']
+    sample = classes.read_fh([str(smpl / 's_R.fh')])['s_R1']
+    assert mean.measurements() == sample.measurements()
+    assert mean.sapwood_index() == sample.sapwood_index() == 25
