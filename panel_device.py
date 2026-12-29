@@ -48,20 +48,20 @@ class PanelDevice:
         '''
         seq = self.opened
         txt = self.ui.lineEdit_sapwood.text().strip()
-        if txt:
-            # the field holds the last-heartwood-ring number (typed or set
-            # by the button) - one meaning only; stored as a ring count
-            try:
-                seq.set_sapwood_index(txt)
-            except ValueError:
-                msgBox = QMessageBox()
-                msgBox.setText(translate(
-                    'PanelDevice',
-                    'Sapwood: "%s" is not a ring number between 0 and %d '
-                    '(the last heartwood ring, counted from the start of '
-                    'the series).') % (txt, seq.Length()))
-                msgBox.exec()
-                return
+        # the field holds the last-heartwood-ring number (typed, set by the
+        # button, or pre-filled by continue_sequence) - one meaning only,
+        # stored as a ring count; an empty field means no sapwood
+        try:
+            seq.set_sapwood_index(txt)
+        except ValueError:
+            msgBox = QMessageBox()
+            msgBox.setText(translate(
+                'PanelDevice',
+                'Sapwood: "%s" is not a ring number between 0 and %d '
+                '(the last heartwood ring, counted from the start of '
+                'the series).') % (txt, seq.Length()))
+            msgBox.exec()
+            return
         self.sapwood_beg = 0
         self.opened = False
         self.clear_device_panel()

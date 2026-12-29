@@ -59,6 +59,9 @@ class PanelMeasurements:
 
         self.opened = seq  # set current seq to update measures later
         self.update_textedit_meas()
+        # pre-fill the last heartwood ring so end_sequence re-anchors the
+        # sapwood to the series start (rings added now are sapwood)
+        self.ui.lineEdit_sapwood.setText(seq.sapwood_index_text())
         self.saved = False
 
     @UserDecorators.should_be_closed

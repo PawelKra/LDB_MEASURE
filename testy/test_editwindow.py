@@ -142,3 +142,30 @@ def test_sapwood_row_shows_and_takes_the_last_heartwood_ring(qtbot, no_modals):
     dlg.odczytaj_dane(origin='org')
 
     assert seq.SapWood() == 2
+
+
+def _ew_12_rings_4_sapwood(qtbot):
+    from editWindow import edycja_proby
+    seq = classes.Sequence({'KeyCode': 'X', 'DateBegin': 100,
+                            'measurements': list(range(10, 22)),
+                            'SapWoodRings': 4})
+    dlg = edycja_proby(seq)
+    qtbot.addWidget(dlg)
+    return dlg
+
+
+def test_deleting_a_heartwood_ring_keeps_the_sapwood_count(qtbot, no_modals):
+    dlg = _ew_12_rings_4_sapwood(qtbot)
+    dlg.selected = [0]
+    dlg.usun_wartosc()
+    assert (dlg.sample.Length(), dlg.sample.SapWood()) == (11, 4)
+
+
+def test_inserting_a_ring_keeps_the_sapwood_count(qtbot, no_modals):
+    dlg = _ew_12_rings_4_sapwood(qtbot)
+    m = dlg.sample.measurements()
+    m.insert(0, 50)
+    dlg.sample.update_measurements(m)
+    dlg.wpisz_pomiary()
+    dlg.przerysuj_wykres()
+    assert (dlg.sample.Length(), dlg.sample.SapWood()) == (13, 4)

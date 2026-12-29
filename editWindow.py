@@ -145,7 +145,10 @@ class edycja_proby(QDialog):
             if val == 'SapWood':
                 # shown as the last heartwood ring number from the start
                 idx = self.sample.sapwood_index_text()
-                komorka = QTableWidgetItem(idx if idx else '---')
+                # remembered so odczytaj_dane can tell a user edit from the
+                # value computed for the current length
+                self._sw_shown = idx if idx else '---'
+                komorka = QTableWidgetItem(self._sw_shown)
             elif self.sample.export_meta(val):
                 komorka = QTableWidgetItem(str(self.sample.export_meta(val)))
             else:
@@ -262,7 +265,15 @@ class edycja_proby(QDialog):
                     check = 'notOk'
 
         target.update_measurements(measurements)
-        if sapwood is not None:
+        if target is not self.sample:
+            # the working copy already holds the sapwood count (kept in step
+            # by przerysuj_wykres); bring it up to date and take it over
+            self.odczytaj_dane()
+            target.set_sapwood(self.sample.SapWood())
+        # only a value the user changed is re-anchored to the new length;
+        # otherwise ring edits keep the stored sapwood count
+        elif sapwood is not None and sapwood != getattr(self, '_sw_shown',
+                                                        sapwood):
             try:
                 target.set_sapwood_index('' if sapwood == '---' else sapwood)
             except ValueError:

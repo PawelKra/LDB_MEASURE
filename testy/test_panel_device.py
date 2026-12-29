@@ -5,6 +5,8 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QMessageBox
 
+import classes
+
 
 def _measure(win, qtbot, fake_counter, *values):
     fake_counter.feed(*values)
@@ -144,3 +146,49 @@ def test_end_sequence_clears_the_device_panel(main_window, qtbot, fake_counter):
 
     assert main_window.ui.textEdit_meas.toPlainText() == ''
     assert main_window.ui.lineEdit_sapwood.text() == ''
+
+
+def _continue_130_with_10_sapwood(win, qtbot, select_rows):
+    seq = classes.Sequence({'KeyCode': 'S', 'DateBegin': 1671,
+                            'measurements': [100] * 130, 'SapWoodRings': 10})
+    win.add_meas_to_tWMeas(seq)                       # -> R1
+    select_rows(win.ui.tableWidget_meas, 0)
+    qtbot.mouseClick(win.ui.pushButton_continue_sequence,
+                     Qt.MouseButton.LeftButton)
+    return seq
+
+
+def test_continue_keeps_sapwood_anchored_to_the_series_start(
+        main_window, qtbot, fake_counter, select_rows):
+    seq = _continue_130_with_10_sapwood(main_window, qtbot, select_rows)
+    assert main_window.ui.lineEdit_sapwood.text() == '120'   # pre-filled
+
+    _measure(main_window, qtbot, fake_counter, 1, 2, 3, 4, 5)   # outer rings
+    qtbot.mouseClick(main_window.ui.pushButton_end_measures,
+                     Qt.MouseButton.LeftButton)
+
+    assert seq.Length() == 135
+    assert seq.sapwood_index() == 120
+    assert seq.SapWood() == 15
+    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '120'
+
+
+def test_continue_delete_last_measure_keeps_the_heartwood_ring(
+        main_window, qtbot, fake_counter, select_rows):
+    seq = _continue_130_with_10_sapwood(main_window, qtbot, select_rows)
+    qtbot.mouseClick(main_window.ui.pushButton_delete_measure,
+                     Qt.MouseButton.LeftButton)
+    qtbot.mouseClick(main_window.ui.pushButton_end_measures,
+                     Qt.MouseButton.LeftButton)
+
+    assert (seq.Length(), seq.sapwood_index(), seq.SapWood()) == (129, 120, 9)
+
+
+def test_continue_with_cleared_field_means_no_sapwood(
+        main_window, qtbot, fake_counter, select_rows):
+    seq = _continue_130_with_10_sapwood(main_window, qtbot, select_rows)
+    main_window.ui.lineEdit_sapwood.setText('')
+    qtbot.mouseClick(main_window.ui.pushButton_end_measures,
+                     Qt.MouseButton.LeftButton)
+
+    assert seq.SapWood() == 0
