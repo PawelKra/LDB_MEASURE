@@ -197,17 +197,17 @@ CC do pliku</translation>
 </context><context>
     <name>LDB_Form</name>
     <message>
-        <location filename="../LDB_Measure.py" line="105" />
+        <location filename="../LDB_Measure.py" line="106" />
         <source>Ready to work!</source>
         <translation>Gotowy do pracy!</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="108" />
+        <location filename="../LDB_Measure.py" line="109" />
         <source>No settings found - open Settings to set the counter port / device type</source>
         <translation>Brak ustawień - otwórz Ustawienia i wybierz port oraz typ licznika</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="137" />
+        <location filename="../LDB_Measure.py" line="138" />
         <source>New settings deployed!</source>
         <translation>Zastosowano nowe ustawienia!</translation>
     </message>
@@ -341,8 +341,13 @@ CC do pliku</translation>
     </message>
     <message>
         <location filename="../ui_LDB_measure.ui" line="0" />
-        <source>Begin:</source>
-        <translation>Od:</translation>
+        <source>After:</source>
+        <translation>Po:</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</source>
+        <translation>Numer ostatniego słoja twardzieli, licząc od początku serii (biel zaczyna się po nim)</translation>
     </message>
     <message>
         <location filename="../ui_LDB_measure.ui" line="0" />
@@ -452,7 +457,12 @@ pomiar</translation>
 </context><context>
     <name>PanelDevice</name>
     <message>
-        <location filename="../panel_device.py" line="98" />
+        <location filename="../panel_device.py" line="58" />
+        <source>Sapwood: "%s" is not a ring number between 0 and %d (the last heartwood ring, counted from the start of the series).</source>
+        <translation>Biel: „%s” nie jest numerem słoja od 0 do %d (ostatni słój twardzieli, licząc od początku serii).</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="106" />
         <source>NO DEVICE FOUND!
 (Please check if COM port didn't changed)
 (Please check cables)</source>
@@ -478,9 +488,14 @@ pomiar</translation>
         <translation>Nie udało się uruchomić datowania krzyżowego: %s</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="109" />
-        <source>Select at least two samples to average.</source>
-        <translation>Zaznacz co najmniej dwie próbki do uśrednienia.</translation>
+        <location filename="../panel_measurements.py" line="111" />
+        <source>Select at least one sample to average.</source>
+        <translation>Zaznacz co najmniej jedną próbkę do uśrednienia.</translation>
+    </message>
+    <message>
+        <location filename="../panel_measurements.py" line="236" />
+        <source>Sapwood: "%s" is not a ring number between 0 and %d (the last heartwood ring, counted from the start of the series).</source>
+        <translation>Biel: „%s” nie jest numerem słoja od 0 do %d (ostatni słój twardzieli, licząc od początku serii).</translation>
     </message>
 </context><context>
     <name>PanelPlaces</name>
@@ -532,47 +547,47 @@ pomiar</translation>
         <translation>Ustaw poprawną nazwę próbki! (KeyCode)</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="156" />
+        <location filename="../panel_sample.py" line="160" />
         <source>Overwrite samples</source>
         <translation>Nadpisanie próbek</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="157" />
+        <location filename="../panel_sample.py" line="161" />
         <source>Overwrite measures?</source>
         <translation>Nadpisać pomiary?</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="167" />
+        <location filename="../panel_sample.py" line="171" />
         <source>Cannot save to "%s" files.</source>
         <translation>Nie można zapisać do plików „%s”.</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="184" />
+        <location filename="../panel_sample.py" line="188" />
         <source>Sample saved</source>
         <translation>Zapisano próbkę</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="191" />
+        <location filename="../panel_sample.py" line="195" />
         <source>Saved: %d means, %d samples</source>
         <translation>Zapisano. Średnie: %d, próbki: %d</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="203" />
+        <location filename="../panel_sample.py" line="207" />
         <source>Open Files</source>
         <translation>Otwórz pliki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="205" />
+        <location filename="../panel_sample.py" line="209" />
         <source>Supported files</source>
         <translation>Obsługiwane pliki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="232" />
+        <location filename="../panel_sample.py" line="236" />
         <source>You can open only 20 samples</source>
         <translation>Można otworzyć najwyżej 20 próbek</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="241" />
+        <location filename="../panel_sample.py" line="245" />
         <source>Loaded %d samples</source>
         <translation>Wczytane próbki: %d</translation>
     </message>

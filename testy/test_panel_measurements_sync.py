@@ -52,9 +52,35 @@ def test_dateend_column_reverts_bad_input(loaded_window):
     assert loaded_window.ui.tableWidget_meas.item(0, 2).text() == str(good_end)
 
 
-def test_sapwood_column_updates_meta(loaded_window):
+def test_sapwood_column_is_the_last_heartwood_ring(loaded_window):
+    r1 = loaded_window.stack.base['s']['R1']
     set_cell(loaded_window, 0, 4, 17)
-    assert loaded_window.stack.base['s']['R1'].SapWood() == 17
+    # stored as a sapwood ring count, shown as the ring number
+    assert r1.SapWood() == r1.Length() - 17
+    assert r1.sapwood_index() == 17
+    assert loaded_window.ui.tableWidget_meas.item(0, 4).text() == '17'
+
+
+def test_sapwood_column_equal_to_length_means_no_sapwood(loaded_window):
+    r1 = loaded_window.stack.base['s']['R1']
+    r1.set_sapwood(5)
+    set_cell(loaded_window, 0, 4, r1.Length())
+    assert r1.SapWood() == 0
+    assert loaded_window.ui.tableWidget_meas.item(0, 4).text() == ''
+
+
+@pytest.mark.parametrize("bad", ['xx', '-3', '99999', '1.5'])
+def test_sapwood_column_reverts_bad_input(loaded_window, mocker, bad):
+    box = mocker.patch.object(QMessageBox, "setText")
+    r1 = loaded_window.stack.base['s']['R1']
+    r1.set_sapwood(5)
+    good = str(r1.Length() - 5)
+
+    set_cell(loaded_window, 0, 4, bad)               # must not raise
+
+    assert r1.SapWood() == 5
+    assert loaded_window.ui.tableWidget_meas.item(0, 4).text() == good
+    assert 'Sapwood' in box.call_args[0][0]
 
 
 def test_bark_column_updates_meta(loaded_window):
