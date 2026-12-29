@@ -53,7 +53,8 @@ def test_set_sapwood_marks_ring_and_end_stores_a_ring_count(
     _measure(main_window, qtbot, fake_counter, 10, 11, 12, 13, 14, 15)
     qtbot.mouseClick(main_window.ui.pushButton_sapwood_beg,
                      Qt.MouseButton.LeftButton)          # ring 6 = first sapwood
-    assert main_window.ui.lineEdit_sapwood.text() == '6'
+    # the field shows the last heartwood ring, counted from the start
+    assert main_window.ui.lineEdit_sapwood.text() == '5'
     assert main_window.sapwood_beg == 6
 
     _measure(main_window, qtbot, fake_counter, 16, 17, 18, 19)   # -> 10 rings
@@ -65,33 +66,68 @@ def test_set_sapwood_marks_ring_and_end_stores_a_ring_count(
     assert main_window.sapwood_beg == 0                  # reset for next session
 
 
-def test_end_sequence_shows_the_sapwood_count_in_the_measurements_table(
+def test_end_sequence_shows_the_sapwood_index_in_the_measurements_table(
         main_window, qtbot, fake_counter):
     qtbot.mouseClick(main_window.ui.pushButton_new_sequence,
                      Qt.MouseButton.LeftButton)
-    _measure(main_window, qtbot, fake_counter, 10, 11, 12, 13, 14, 15)
+    _measure(main_window, qtbot, fake_counter, 10, 11, 12)
     qtbot.mouseClick(main_window.ui.pushButton_sapwood_beg,
-                     Qt.MouseButton.LeftButton)          # ring 6 = first sapwood
-    _measure(main_window, qtbot, fake_counter, 16, 17, 18, 19)   # -> 10 rings
+                     Qt.MouseButton.LeftButton)          # ring 3 = first sapwood
+    _measure(main_window, qtbot, fake_counter, 13, 14, 15, 16, 17, 18, 19)
 
     qtbot.mouseClick(main_window.ui.pushButton_end_measures,
                      Qt.MouseButton.LeftButton)
 
+    # 10 rings, rings 3..10 sapwood (count 8) -> last heartwood ring 2;
     # column 4 is SapWood in def_sample_headers; save_sample re-reads it
-    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '5'
+    assert main_window.stack['s']['R1'].SapWood() == 8
+    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '2'
 
 
-def test_sapwood_count_typed_directly_is_stored_as_is(
+def test_typed_sapwood_is_the_last_heartwood_ring(
         main_window, qtbot, fake_counter):
     qtbot.mouseClick(main_window.ui.pushButton_new_sequence,
                      Qt.MouseButton.LeftButton)
     _measure(main_window, qtbot, fake_counter, 10, 11, 12, 13, 14)
 
-    main_window.ui.lineEdit_sapwood.setText('3')         # no button -> a count
+    main_window.ui.lineEdit_sapwood.setText('3')         # rings 4, 5 sapwood
     qtbot.mouseClick(main_window.ui.pushButton_end_measures,
                      Qt.MouseButton.LeftButton)
 
-    assert main_window.stack['s']['R1'].SapWood() == 3
+    assert main_window.stack['s']['R1'].SapWood() == 2
+    assert main_window.stack['s']['R1'].sapwood_index() == 3
+
+
+@pytest.mark.parametrize("typed, count", [('5', 0), ('0', 5), ('', 0)])
+def test_typed_sapwood_edge_values(main_window, qtbot, fake_counter,
+                                   typed, count):
+    # == Length -> no sapwood; 0 -> whole series sapwood; empty -> none
+    qtbot.mouseClick(main_window.ui.pushButton_new_sequence,
+                     Qt.MouseButton.LeftButton)
+    _measure(main_window, qtbot, fake_counter, 10, 11, 12, 13, 14)
+    main_window.ui.lineEdit_sapwood.setText(typed)
+    qtbot.mouseClick(main_window.ui.pushButton_end_measures,
+                     Qt.MouseButton.LeftButton)
+
+    assert main_window.opened is False
+    assert main_window.stack['s']['R1'].SapWood() == count
+
+
+@pytest.mark.parametrize("typed", ['6', 'abc', '-1'])
+def test_bad_typed_sapwood_keeps_session_open_with_a_message(
+        main_window, qtbot, fake_counter, mocker, typed):
+    box = mocker.patch.object(QMessageBox, "setText")
+    qtbot.mouseClick(main_window.ui.pushButton_new_sequence,
+                     Qt.MouseButton.LeftButton)
+    _measure(main_window, qtbot, fake_counter, 10, 11, 12, 13, 14)
+    main_window.ui.lineEdit_sapwood.setText(typed)
+
+    qtbot.mouseClick(main_window.ui.pushButton_end_measures,
+                     Qt.MouseButton.LeftButton)
+
+    assert 'Sapwood' in box.call_args[0][0]
+    assert main_window.opened is not False           # user can fix the value
+    assert main_window.stack['s']['R1'].SapWood() == 0
 
 
 def test_end_sequence_clears_the_device_panel(main_window, qtbot, fake_counter):

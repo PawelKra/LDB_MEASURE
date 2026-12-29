@@ -110,7 +110,8 @@ def test_full_measuring_session_by_clicks(
         click(qtbot, main_window.ui.pushButton_read_measure)
 
     click(qtbot, main_window.ui.pushButton_sapwood_beg)   # ring 2 = first sapwood
-    assert main_window.ui.lineEdit_sapwood.text() == '2'
+    # the field shows the last heartwood ring, counted from the start
+    assert main_window.ui.lineEdit_sapwood.text() == '1'
 
     fake_counter.feed(128, 140, 150)
     for _ in range(3):
@@ -124,8 +125,9 @@ def test_full_measuring_session_by_clicks(
     # end_sequence refreshes the chart: finished curve + cursor axvline +
     # the gray sapwood trace now that a count is stored
     assert chart_lines(main_window) == 3
-    # ...and the count is surfaced in the measurements table (col 4 = SapWood)
-    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '4'
+    # ...and surfaced in the measurements table (col 4 = SapWood) as the
+    # last heartwood ring number: 5 rings - 4 sapwood = ring 1
+    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '1'
 
 
 def test_read_measure_ignored_when_no_movement(
@@ -240,16 +242,41 @@ def test_button_on_fresh_window_does_not_crash(main_window, qtbot, no_modals,
     assert main_window.isVisible()
 
 
-def test_mean_from_selected_needs_at_least_two(loaded_window, qtbot,
-                                               select_rows):
+def test_mean_from_selected_needs_a_selection(loaded_window, qtbot,
+                                             no_modals, mocker):
+    box = mocker.patch.object(QMessageBox, "setText")
     # no selection -> message, no crash, no mean produced
     click(qtbot, loaded_window.ui.pushButton_mean_selected)
     assert not any(n.startswith('M') for n in loaded_window.order)
+    assert 'at least one sample' in box.call_args[0][0]
 
-    # one selection -> still refused
+
+def test_mean_from_one_selected_sample(loaded_window, qtbot, select_rows):
+    """A mean of a single sample is wanted: it is saved to the means
+    catalogue, apart from the samples."""
+    r1 = loaded_window.stack['s']['R1']
+    r1.set_sapwood(7)
     select_rows(loaded_window.ui.tableWidget_meas, 0)
+
     click(qtbot, loaded_window.ui.pushButton_mean_selected)
-    assert not any(n.startswith('M') for n in loaded_window.order)
+
+    assert loaded_window.order[-1] == 'M1'
+    m1 = loaded_window.stack['s']['M1']
+    assert m1.measurements() == r1.measurements()
+    assert (m1.DateBegin(), m1.DateEnd(), m1.Length()) == \
+        (r1.DateBegin(), r1.DateEnd(), r1.Length())
+    assert m1.SapWood() == 7
+    assert m1.export_meta('Refs') == 'R1'
+
+
+def test_mean_overlapping_selection_counts_a_row_once(loaded_window, mocker):
+    from PyQt6.QtWidgets import QTableWidgetSelectionRange
+    tw = loaded_window.ui.tableWidget_meas
+    mocker.patch.object(tw, 'selectedRanges', return_value=[
+        QTableWidgetSelectionRange(0, 0, 0, 3),
+        QTableWidgetSelectionRange(0, 2, 1, 7)])
+
+    assert loaded_window.selected_twmeas_rows() == (2, [0, 1])
 
 
 def test_delete_last_measure_on_empty_open_sequence_is_safe(

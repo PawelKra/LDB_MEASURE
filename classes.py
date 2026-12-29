@@ -276,6 +276,7 @@ def read_fh(arg):  # noqa
                     # '1' sample without meas. ignore readed metadatas
                     sample = Sequence()
                     sample.source = fn  # set meas_file path in metadatas
+                    sw_std = False  # header had a standard SapWoodRings
                     partOfSample = 1
                     beginTrig = 1
 
@@ -310,6 +311,7 @@ def read_fh(arg):  # noqa
                     # set new Sequence object
                     sample = Sequence()
                     sample.source = fn  # add meas_file path to meta
+                    sw_std = False
                     beginTrig = 1
 
                 if line in dataTypeLine.keys() and partOfSample == 1:
@@ -325,6 +327,13 @@ def read_fh(arg):  # noqa
                     if lin[0] == "DateEnd":
                         # sample.setDateEnd(int(lin[1]))
                         dateEnd = int(lin[1])
+                    elif is_sapwood_key(lin[0]):
+                        # SapWoodRings (standard) beats a legacy SapWood=
+                        # left in the same header by older LDB versions
+                        std = lin[0].lower() == SAPWOOD_KEY.lower()
+                        if std or not sw_std:
+                            sample.set_sapwood(lin[1])
+                            sw_std = sw_std or std
                     else:
                         sample.set_meta(str(lin[0]), str(lin[1]))
 
@@ -885,6 +894,18 @@ def format_text_spaces(text, text_len=6):
     return a
 
 
+# Heidelberg (.fh / TSAP-Win) header key for sapwood: the COUNT of sapwood
+# rings at the outer end of the series. Older LDB files wrote a non-standard
+# ``SapWood=`` key with the same meaning; it is still read, never written.
+SAPWOOD_KEY = 'SapWoodRings'
+_SAPWOOD_ALIASES = ('sapwoodrings', 'sapwood')
+
+
+def is_sapwood_key(header):
+    '''True for any spelling of the sapwood-count metadata key.'''
+    return isinstance(header, str) and header.lower() in _SAPWOOD_ALIASES
+
+
 class Sequence:
     '''
     class for keeping one measurement with metadata
@@ -897,6 +918,12 @@ class Sequence:
         self.sample = {}
         if isinstance(dic, dict):
             self.sample.update(dic)
+            # one sapwood key only (see SAPWOOD_KEY); the standard spelling
+            # wins over the legacy one if both came in
+            sw = [k for k in dic if is_sapwood_key(k)]
+            if sw:
+                sw.sort(key=lambda k: k.lower() == SAPWOOD_KEY.lower())
+                self._store_sapwood(dic[sw[-1]])     # drops the others
         else:
             self.sample = {"KeyCode": "Unknown",
                            "DateBegin": 1,
@@ -967,14 +994,63 @@ class Sequence:
         return 0
 
     def SapWood(self):
-        # not checking if sapwood is int, should be checked upon creation
-        if 'SapWood' in self.sample.keys():
-            try:
-                return int(self.sample['SapWood'])
-            except ValueError:
-                return 0
-        else:
-            return 0
+        '''Number of sapwood rings at the outer end of the series (the
+        Heidelberg ``SapWoodRings`` count); 0 = no sapwood.'''
+        for k in (SAPWOOD_KEY, 'SapWood'):          # legacy key as fallback
+            if k in self.sample:
+                try:
+                    return max(0, int(self.sample[k]))
+                except (TypeError, ValueError):
+                    return 0
+        return 0
+
+    def _store_sapwood(self, count):
+        for k in [k for k in self.sample if is_sapwood_key(k)]:
+            del self.sample[k]
+        try:
+            count = max(0, int(str(count).strip()))
+        except (TypeError, ValueError):
+            logger.warning("Ignoring non-integer sapwood count %r", count)
+            count = 0
+        self.sample[SAPWOOD_KEY] = count
+
+    def set_sapwood(self, count):
+        '''Store the sapwood ring count under SapWoodRings (dropping any
+        legacy SapWood key so a file never carries both).'''
+        self._store_sapwood(count)
+        self._edited = 1
+
+    def sapwood_index(self):
+        '''Sapwood as the user sees it: the number of the LAST HEARTWOOD
+        ring counted from the start of the series (Length - count), e.g. 130
+        rings with 10 sapwood rings -> 120. None when there is no sapwood;
+        0 means the whole series is sapwood.'''
+        cnt = self.SapWood()
+        if cnt <= 0:
+            return None
+        return max(0, self.Length() - cnt)
+
+    def sapwood_index_text(self):
+        '''sapwood_index() for display: '' when there is no sapwood.'''
+        idx = self.sapwood_index()
+        return '' if idx is None else str(idx)
+
+    def set_sapwood_index(self, index):
+        '''Set sapwood from the last-heartwood-ring number (see
+        sapwood_index). Accepts an int or text; None / '' -> no sapwood,
+        index == Length -> no sapwood, 0 -> whole series is sapwood.
+        Raises ValueError for non-numbers or an index outside 0..Length.'''
+        if index is None or (isinstance(index, str) and not index.strip()):
+            self.set_sapwood(0)
+            return
+        txt = str(index).strip()
+        if not txt.isdigit():
+            raise ValueError('sapwood: %r is not a ring number' % (index,))
+        idx = int(txt)
+        if idx > self.Length():
+            raise ValueError('sapwood: ring %d is beyond the series end (%d)'
+                             % (idx, self.Length()))
+        self.set_sapwood(self.Length() - idx)
 
     def Bark(self):
         if 'Bark' in self.sample.keys():
@@ -1029,7 +1105,9 @@ class Sequence:
     def set_meta(self, header, val):
         '''Set a metadata field. DateEnd / Length / measurements are derived
         and cannot be set here - use setDateEnd / update_measurements.'''
-        if header not in self.forb_keys:
+        if is_sapwood_key(header):
+            self.set_sapwood(val)
+        elif header not in self.forb_keys:
             self.sample[header] = val
             self._edited = 1
 
@@ -1230,6 +1308,6 @@ class DataBase:
         stmp = Sequence({'KeyCode': 'Mean',
                          'DateBegin': miny,
                          'measurements': mean,
-                         'SapWood': sapwm,
+                         SAPWOOD_KEY: sapwm,
                          'Refs': ','.join(samps)})
         return stmp

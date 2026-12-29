@@ -49,7 +49,8 @@ class LDB_Form(QMainWindow,
         # if False all device panel is disabled
         self.opened = False
         # ring no. the user marked as the first sapwood ring in this session
-        # (0 = not marked); end_sequence turns it into a sapwood ring count
+        # (0 = not marked); lineEdit_sapwood shows the ring before it (the
+        # last heartwood ring), which end_sequence turns into a ring count
         self.sapwood_beg = 0
         # is current sample is saved, and when close program, loose data
         self.saved = True

@@ -22,13 +22,14 @@ class PanelDevice:
     @UserDecorators.should_be_opened
     @UserDecorators.select_measure_button
     def set_sapwood(self):
-        '''Mark the current ring as the first sapwood ring. The number shown
-        is that ring's position; end_sequence converts it to the sapwood
-        ring *count* that gets stored in the SapWood metadata.
+        '''Mark the ring just measured as the first sapwood ring. The field
+        shows the number of the LAST HEARTWOOD ring counted from the start of
+        the series (the ring before it); end_sequence turns that into the
+        sapwood ring count stored as SapWoodRings.
         '''
         if len(self.opened.measurements()) > 0:
             self.sapwood_beg = self.opened.Length()
-            self.ui.lineEdit_sapwood.setText(str(self.sapwood_beg))
+            self.ui.lineEdit_sapwood.setText(str(self.sapwood_beg - 1))
 
     @UserDecorators.should_be_opened
     @UserDecorators.select_measure_button
@@ -46,18 +47,25 @@ class PanelDevice:
         '''ends measuring session, set opened to false
         '''
         seq = self.opened
-        txt = self.ui.lineEdit_sapwood.text()
-        if self.sapwood_beg > 0 and txt.isdigit():
-            # field holds the first-sapwood-ring number: store the ring count
-            beg = int(txt)
-            seq.set_meta('SapWood', max(0, seq.Length() - beg + 1))
-        elif txt.isdigit():
-            # typed straight in: already a sapwood ring count
-            seq.set_meta('SapWood', int(txt))
+        txt = self.ui.lineEdit_sapwood.text().strip()
+        if txt:
+            # the field holds the last-heartwood-ring number (typed or set
+            # by the button) - one meaning only; stored as a ring count
+            try:
+                seq.set_sapwood_index(txt)
+            except ValueError:
+                msgBox = QMessageBox()
+                msgBox.setText(translate(
+                    'PanelDevice',
+                    'Sapwood: "%s" is not a ring number between 0 and %d '
+                    '(the last heartwood ring, counted from the start of '
+                    'the series).') % (txt, seq.Length()))
+                msgBox.exec()
+                return
         self.sapwood_beg = 0
         self.opened = False
         self.clear_device_panel()
-        # surface the freshly stored SapWood count in the measurements table
+        # surface the freshly stored sapwood in the measurements table
         # (and redraw the chart). save_sample re-reads column 4 from that
         # table, so without this the value is lost on the next save.
         self.sync_db_to_twmeas([seq.KeyCode()])
