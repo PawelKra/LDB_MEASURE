@@ -128,10 +128,15 @@ class PanelSample:
                     stmp.set_meta('KeyCode', mname+adds)
                     # column 4 shows the last heartwood ring number and is
                     # authoritative ('' = no sapwood); stored as a count
-                    try:
-                        stmp.set_sapwood_index(rv)
-                    except ValueError:
-                        stmp.set_sapwood(src.SapWood() if src else 0)
+                    if src is not None and rv == src.sapwood_index_text():
+                        # unchanged by the user: keep the exact count (it
+                        # may not map back, e.g. a count > Length)
+                        stmp.set_sapwood(src.SapWood())
+                    else:
+                        try:
+                            stmp.set_sapwood_index(rv)
+                        except ValueError:
+                            stmp.set_sapwood(src.SapWood() if src else 0)
                 if rv != '':
                     if j == 5:
                         stmp.set_meta('pith_growth', int(rv))

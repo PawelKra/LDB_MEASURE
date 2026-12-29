@@ -181,3 +181,18 @@ def test_save_writes_sapwood_as_sapwoodrings_and_a_one_sample_mean(
     sample = classes.read_fh([str(smpl / 's_R.fh')])['s_R1']
     assert mean.measurements() == sample.measurements()
     assert mean.sapwood_index() == sample.sapwood_index() == 25
+
+
+def test_save_keeps_an_untouched_sapwood_count_beyond_length(
+        main_window, no_modals, tmp_path):
+    load_one(main_window)                             # 35 rings
+    main_window.stack['s']['R1'].set_sapwood(50)      # foreign / bad file
+    main_window.sync_db_to_twmeas()
+    assert main_window.ui.tableWidget_meas.item(0, 4).text() == '0'
+    main_window.ui.lineEdit_cat_samples.setText(str(tmp_path))
+    main_window.ui.lineEdit_cat_means.setText(str(tmp_path))
+    name_cell(main_window, 's')
+
+    assert main_window.save_sample() is True
+
+    assert 'SapWoodRings=50' in (tmp_path / 's_R.fh').read_text().splitlines()
