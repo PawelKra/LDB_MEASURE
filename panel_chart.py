@@ -27,6 +27,8 @@ class PanelChart:
             self.year_cursor.close()
         ax.clear()
         selected, selrows = self.selected_twmeas_rows()
+        self.update_compare_controls()
+        reference = self.reference()
 
         # one entry for every series that has rings; each next one is drawn
         # higher so that the curves do not cross; the one being measured
@@ -34,6 +36,8 @@ class PanelChart:
         curves = []
         for i, name in enumerate(self.order):
             smpl = self.stack.get('s', name)
+            if smpl is reference and smpl is not None:
+                continue                # drawn beside the open series
             if smpl is not None and smpl.Length() > 0:
                 shift = 0 if smpl is self.opened else i * 100 * self.offset
                 curves.append((i, name, smpl, shift))
@@ -46,6 +50,11 @@ class PanelChart:
             # others are dated to
             min_year = self.opened.DateBegin() - 1
             max_year = max(self.opened.DateEnd() + 2, min_year + 40)
+        if reference is not None:
+            first, last = self.compare_window()
+            begin = self.opened.DateBegin()
+            min_year = classes._year_at_offset(begin, first) - 1
+            max_year = classes._year_at_offset(begin, last) + 1
         if crosses_era(min_year, max_year):
             squeeze_year_zero(ax)
         plotstyle.style_axes(ax)
@@ -79,11 +88,17 @@ class PanelChart:
             top = max([top] + [w for y, w in zip(yrs, widths)
                                if min_year <= y <= max_year])
 
+        if reference is not None:
+            top = self.draw_reference(ax, top)
         ax.set_xlim(min_year, max_year)
-        ax.set_ylim(0, top * 1.08 or 100)
+        # below zero there is room for the strip of agreement
+        ax.set_ylim(0 if reference is None else -0.1 * (top or 100),
+                    top * 1.08 or 100)
         # after the limits: the ticks follow them
         plotstyle.style_year_axis(ax, translate('PanelChart', 'Year'))
-        ax.set_ylabel(translate('PanelChart', 'Ring width (1/100 mm)'))
+        ax.set_ylabel(
+            translate('PanelChart', 'Ring width (1/100 mm)')
+            if reference is None else translate('PanelChart', '1/100 mm'))
         if not curves:
             ax.yaxis.set_major_locator(NullLocator())
         elif any(shift and smpl.DateBegin() <= max_year
@@ -94,6 +109,10 @@ class PanelChart:
                               'keys change it)') % (100 * self.offset),
                 transform=ax.transAxes, va='bottom', fontsize=8,
                 color=theme.INK2, gid='note')
+
+        self.ui.frame_compare.setVisible(reference is not None)
+        if reference is not None:
+            self.draw_agreement(ax)
 
         # show statistics if one sample is selected in stack of measures
         if selected == 1 and len(self.order) > 1:
@@ -227,6 +246,7 @@ class PanelChart:
             'measurements': list(smp.measurements()),
             'sapwood': smp.SapWood(),
             'field': self.ui.lineEdit_sapwood.text(),
+            'positions': (self.zero_count, list(self.ring_ends)),
         }
 
     def _record_edit(self, before):
@@ -254,6 +274,13 @@ class PanelChart:
         if smp is self.opened and (
                 self.ui.lineEdit_sapwood.text() == snap['field_after']):
             self.ui.lineEdit_sapwood.setText(snap['field'])
+        if smp is self.opened:
+            zero_count, ends = snap['positions']
+            if zero_count == self.zero_count:
+                self.ring_ends = list(ends)
+            elif len(self.ring_ends) != smp.Length():
+                self.ring_ends = [None] * smp.Length()
+            self.measure_from_last_ring()
         self._refresh_after_edit(smp)
         return True
 
@@ -314,6 +341,9 @@ class PanelChart:
             self._shift_sapwood_field(
                 smp.Length() - len(before['measurements']),
                 classes._offset_of_year(year, smp.DateBegin()))
+            self._shift_positions(
+                smp.Length() - len(before['measurements']),
+                classes._offset_of_year(year, smp.DateBegin()))
         self._record_edit(before)
         self._refresh_after_edit(smp)
         self.ui.statusbar.showMessage(message % (name, year))
@@ -327,6 +357,15 @@ class PanelChart:
         last = int(text)
         if pos < last or (change > 0 and pos == last > 0):
             self.ui.lineEdit_sapwood.setText(str(last + change))
+
+    def _shift_positions(self, change, pos):
+        '''Keep the counter positions beside their rings when a ring is
+        inserted (+1) or deleted (-1) at index ``pos`` of the open series.'''
+        if change > 0:
+            self.ring_ends.insert(pos, None)
+        elif change < 0:
+            del self.ring_ends[pos]
+        self.measure_from_last_ring()
 
     def _ring_under(self, event):
         '''(selected series, year under the pointer), or (None, None) unless

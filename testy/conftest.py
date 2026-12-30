@@ -75,10 +75,11 @@ def data_dir():
 class FakeCounter:
     """Drop-in replacement for :class:`devices.Device`.
 
-    Feed it the increments a user would produce by turning the encoder
-    (units of 1/100 mm, exactly what ``Device.read_measurement`` returns) and
-    every ``read_measurement()`` call pops the next one. An empty script
-    returns ``0`` - the app treats that as "no movement" and records nothing.
+    Feed it the distances a user turns the crank between two key presses
+    (units of 1/100 mm; negative is backwards). Every ``read_measurement()``
+    pops the next one and returns the distance from the origin, as
+    ``Device.read_measurement`` does. An empty script leaves the crank where
+    it is - the app treats that as "no movement" and records nothing.
     """
 
     def __init__(self, readings=None):
@@ -103,8 +104,16 @@ class FakeCounter:
         if self.error is not None:
             err, self.error = self.error, None
             raise err
-        self.reading = self._script.pop(0) if self._script else 0
+        self.readingA += self._script.pop(0) if self._script else 0
+        self.reading = abs(self.readingA - self.readingB)
+        self.readingB = self.readingA
         return self.reading
+
+    def origin(self):
+        return self.readingB
+
+    def return_to(self, origin):
+        self.readingB = origin
 
     def set_zeros(self):
         self.zeroed += 1

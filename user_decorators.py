@@ -1,7 +1,7 @@
 from functools import wraps
 
 from PyQt6.QtCore import QCoreApplication
-from PyQt6.QtWidgets import QMessageBox, QWidget
+from PyQt6.QtWidgets import QMessageBox
 
 translate = QCoreApplication.translate
 
@@ -36,6 +36,6 @@ class UserDecorators:
         @wraps(meth)
         def wrap(self):
             result = meth(self)
-            QWidget.setFocus(self.ui.pushButton_read_measure)
+            self.focus_reading()
             return result
         return wrap

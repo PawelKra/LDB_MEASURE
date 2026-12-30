@@ -75,6 +75,15 @@ class Device():
         self.readingB = self.readingA
         return self.reading
 
+    def origin(self):
+        """Counter position the next reading is measured from."""
+        return self.readingB
+
+    def return_to(self, origin):
+        """Measure the next reading from an earlier position. Only valid
+        while the counter was neither set to zero nor opened again since."""
+        self.readingB = origin
+
     def set_zeros(self):
         self.readingB = 0
         self.readingA = 0

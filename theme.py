@@ -445,11 +445,15 @@ QFrame#frame_state[state="measuring"] { background: @good; border-color: @good; 
 QFrame#frame_state[state="lost"] { background: @critical; border-color: @critical; }
 QLabel#label_state { font-size: 20px; font-weight: 700; color: @ink; }
 QLabel#label_state[state="measuring"], QLabel#label_state[state="lost"] { color: @surface; }
+QFrame#frame_state[state="position"] { background: @warning_tint; border-color: @warning; }
 QLabel#label_unit { font-size: 22px; padding-bottom: 7px; }
 QLabel#label_width { font-size: 54px; font-weight: 700; }
 QLabel#label_ring { font-size: 24px; font-weight: 600; }
 QLabel#label_year { font-size: 24px; color: @ink2; }
 QLabel#label_width:disabled, QLabel#label_ring:disabled, QLabel#label_year:disabled { color: @axis; }
 QPushButton#pushButton_read_measure { font-size: 18px; }
+QPushButton#pushButton_reconnect, QPushButton#pushButton_position { font-size: 16px; }
+QLabel#label_edges, QLabel#label_inner, QLabel#label_outer { font-weight: 600; font-size: 13px; }
+QLabel#label_compare_info { padding: 5px 10px; }
 QTextEdit#textEdit_meas { border-color: @ring; font-size: 14px; }
 """

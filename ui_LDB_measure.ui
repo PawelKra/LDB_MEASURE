@@ -263,7 +263,7 @@
           <number>0</number>
          </property>
          <item>
-          <widget class="QTableWidget" name="tableWidget_attr"/>
+          <widget class="QTableWidget" name="tableWidget_attr" />
          </item>
         </layout>
        </widget>
@@ -535,14 +535,14 @@
                  <item>
                   <widget class="QLabel" name="label_state_icon">
                    <property name="text">
-                    <string/>
+                    <string />
                    </property>
                   </widget>
                  </item>
                  <item>
                   <widget class="QLabel" name="label_state">
                    <property name="text">
-                    <string/>
+                    <string />
                    </property>
                    <property name="sizePolicy">
                     <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
@@ -556,26 +556,14 @@
                </widget>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="horizontalLayout_dev">
-                <property name="spacing">
-                 <number>10</number>
-                </property>
-                <property name="leftMargin">
+               <widget class="QStackedWidget" name="stackedWidget_device">
+                <property name="currentIndex">
                  <number>0</number>
                 </property>
-                <property name="topMargin">
-                 <number>0</number>
-                </property>
-                <property name="rightMargin">
-                 <number>0</number>
-                </property>
-                <property name="bottomMargin">
-                 <number>0</number>
-                </property>
-                <item>
-                 <layout class="QVBoxLayout" name="verticalLayout_device">
+                <widget class="QWidget" name="page_measure">
+                 <layout class="QHBoxLayout" name="horizontalLayout_dev">
                   <property name="spacing">
-                   <number>8</number>
+                   <number>10</number>
                   </property>
                   <property name="leftMargin">
                    <number>0</number>
@@ -590,9 +578,9 @@
                    <number>0</number>
                   </property>
                   <item>
-                   <layout class="QHBoxLayout" name="horizontalLayout_readout">
+                   <layout class="QVBoxLayout" name="verticalLayout_device">
                     <property name="spacing">
-                     <number>6</number>
+                     <number>8</number>
                     </property>
                     <property name="leftMargin">
                      <number>0</number>
@@ -607,42 +595,9 @@
                      <number>0</number>
                     </property>
                     <item>
-                     <widget class="QLabel" name="label_width">
-                      <property name="text">
-                       <string>-</string>
-                      </property>
-                      <property name="toolTip">
-                       <string>Width of the last ring</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLabel" name="label_unit">
-                      <property name="text">
-                       <string>mm</string>
-                      </property>
-                      <property name="alignment">
-                       <set>Qt::AlignBottom|Qt::AlignLeading</set>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <spacer name="spacer_5">
-                      <property name="orientation">
-                       <enum>Qt::Horizontal</enum>
-                      </property>
-                      <property name="sizeHint" stdset="0">
-                       <size>
-                        <width>10</width>
-                        <height>0</height>
-                       </size>
-                      </property>
-                     </spacer>
-                    </item>
-                    <item>
-                     <layout class="QVBoxLayout" name="verticalLayout_ring">
+                     <layout class="QHBoxLayout" name="horizontalLayout_readout">
                       <property name="spacing">
-                       <number>0</number>
+                       <number>6</number>
                       </property>
                       <property name="leftMargin">
                        <number>0</number>
@@ -657,87 +612,301 @@
                        <number>0</number>
                       </property>
                       <item>
-                       <spacer name="spacer_6">
+                       <widget class="QLabel" name="label_width">
+                        <property name="text">
+                         <string>-</string>
+                        </property>
+                        <property name="toolTip">
+                         <string>Width of the last ring</string>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QLabel" name="label_unit">
+                        <property name="text">
+                         <string>mm</string>
+                        </property>
+                        <property name="alignment">
+                         <set>Qt::AlignBottom|Qt::AlignLeading</set>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <spacer name="spacer_5">
                         <property name="orientation">
-                         <enum>Qt::Vertical</enum>
+                         <enum>Qt::Horizontal</enum>
                         </property>
                         <property name="sizeHint" stdset="0">
                          <size>
-                          <width>0</width>
-                          <height>2</height>
+                          <width>10</width>
+                          <height>0</height>
                          </size>
                         </property>
                        </spacer>
                       </item>
                       <item>
-                       <widget class="QLabel" name="label_ring">
-                        <property name="text">
-                         <string>-</string>
+                       <layout class="QVBoxLayout" name="verticalLayout_ring">
+                        <property name="spacing">
+                         <number>0</number>
                         </property>
-                        <property name="alignment">
-                         <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                        <property name="leftMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="topMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="rightMargin">
+                         <number>0</number>
+                        </property>
+                        <property name="bottomMargin">
+                         <number>0</number>
+                        </property>
+                        <item>
+                         <spacer name="spacer_6">
+                          <property name="orientation">
+                           <enum>Qt::Vertical</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>0</width>
+                            <height>2</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                        <item>
+                         <widget class="QLabel" name="label_ring">
+                          <property name="text">
+                           <string>-</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                          </property>
+                          <property name="toolTip">
+                           <string>Number of the last ring, counted from the start of the series</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <widget class="QLabel" name="label_year">
+                          <property name="text">
+                           <string>-</string>
+                          </property>
+                          <property name="alignment">
+                           <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                          </property>
+                          <property name="toolTip">
+                           <string>Year of the last ring</string>
+                          </property>
+                         </widget>
+                        </item>
+                        <item>
+                         <spacer name="spacer_7">
+                          <property name="orientation">
+                           <enum>Qt::Vertical</enum>
+                          </property>
+                          <property name="sizeHint" stdset="0">
+                           <size>
+                            <width>0</width>
+                            <height>2</height>
+                           </size>
+                          </property>
+                         </spacer>
+                        </item>
+                       </layout>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="pushButton_read_measure">
+                      <property name="text">
+                       <string>Read ring</string>
+                      </property>
+                      <property name="toolTip">
+                       <string>Record the width since the last ring (Space)</string>
+                      </property>
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>56</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="pushButton_reconnect">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>56</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::TabFocus</enum>
+                      </property>
+                      <property name="text">
+                       <string>Connect the counter again</string>
+                      </property>
+                      <property name="toolTip">
+                       <string>Open the counter port again. The rings of this series stay.</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <widget class="QPushButton" name="pushButton_position">
+                      <property name="minimumSize">
+                       <size>
+                        <width>0</width>
+                        <height>56</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="focusPolicy">
+                       <enum>Qt::TabFocus</enum>
+                      </property>
+                      <property name="text">
+                       <string>-</string>
+                      </property>
+                      <property name="toolTip">
+                       <string>Set the counter to zero here: the next ring is measured from this place</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_end">
+                      <property name="spacing">
+                       <number>6</number>
+                      </property>
+                      <property name="leftMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="rightMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>0</number>
+                      </property>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_delete_measure">
+                        <property name="text">
+                         <string>Delete last ring</string>
                         </property>
                         <property name="toolTip">
-                         <string>Number of the last ring, counted from the start of the series</string>
+                         <string>Remove the last ring of this series</string>
+                        </property>
+                        <property name="sizePolicy">
+                         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                          <horstretch>0</horstretch>
+                          <verstretch>0</verstretch>
+                         </sizepolicy>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <widget class="QLabel" name="label_year">
+                       <widget class="QPushButton" name="pushButton_end_measures">
                         <property name="text">
-                         <string>-</string>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignRight|Qt::AlignVCenter</set>
+                         <string>End series</string>
                         </property>
                         <property name="toolTip">
-                         <string>Year of the last ring</string>
+                         <string>Finish measuring this series</string>
+                        </property>
+                        <property name="sizePolicy">
+                         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                          <horstretch>0</horstretch>
+                          <verstretch>0</verstretch>
+                         </sizepolicy>
+                        </property>
+                       </widget>
+                      </item>
+                     </layout>
+                    </item>
+                    <item>
+                     <layout class="QHBoxLayout" name="horizontalLayout_sap">
+                      <property name="spacing">
+                       <number>6</number>
+                      </property>
+                      <property name="leftMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="topMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="rightMargin">
+                       <number>0</number>
+                      </property>
+                      <property name="bottomMargin">
+                       <number>0</number>
+                      </property>
+                      <item>
+                       <widget class="QLabel" name="label_5">
+                        <property name="text">
+                         <string>Sapwood after ring</string>
+                        </property>
+                        <property name="toolTip">
+                         <string>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</string>
                         </property>
                        </widget>
                       </item>
                       <item>
-                       <spacer name="spacer_7">
-                        <property name="orientation">
-                         <enum>Qt::Vertical</enum>
+                       <widget class="QLineEdit" name="lineEdit_sapwood">
+                        <property name="toolTip">
+                         <string>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</string>
                         </property>
-                        <property name="sizeHint" stdset="0">
+                        <property name="maximumSize">
                          <size>
-                          <width>0</width>
-                          <height>2</height>
+                          <width>52</width>
+                          <height>16777215</height>
                          </size>
                         </property>
-                       </spacer>
+                        <property name="alignment">
+                         <set>Qt::AlignCenter</set>
+                        </property>
+                       </widget>
+                      </item>
+                      <item>
+                       <widget class="QPushButton" name="pushButton_sapwood_beg">
+                        <property name="text">
+                         <string>Starts here</string>
+                        </property>
+                        <property name="toolTip">
+                         <string>The ring just measured is the first sapwood ring</string>
+                        </property>
+                        <property name="sizePolicy">
+                         <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                          <horstretch>0</horstretch>
+                          <verstretch>0</verstretch>
+                         </sizepolicy>
+                        </property>
+                       </widget>
                       </item>
                      </layout>
                     </item>
                    </layout>
                   </item>
                   <item>
-                   <widget class="QPushButton" name="pushButton_read_measure">
-                    <property name="text">
-                     <string>Read ring</string>
-                    </property>
-                    <property name="toolTip">
-                     <string>Record the width since the last ring (Space)</string>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>0</width>
-                      <height>56</height>
-                     </size>
-                    </property>
-                    <property name="sizePolicy">
-                     <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
-                      <horstretch>0</horstretch>
-                      <verstretch>0</verstretch>
-                     </sizepolicy>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <layout class="QHBoxLayout" name="horizontalLayout_end">
+                   <layout class="QVBoxLayout" name="verticalLayout_rings">
                     <property name="spacing">
-                     <number>6</number>
+                     <number>8</number>
                     </property>
                     <property name="leftMargin">
                      <number>0</number>
@@ -752,106 +921,48 @@
                      <number>0</number>
                     </property>
                     <item>
-                     <widget class="QPushButton" name="pushButton_delete_measure">
-                      <property name="text">
-                       <string>Delete last ring</string>
+                     <widget class="QTextEdit" name="textEdit_meas">
+                      <property name="readOnly">
+                       <bool>true</bool>
                       </property>
-                      <property name="toolTip">
-                       <string>Remove the last ring of this series</string>
+                      <property name="focusPolicy">
+                       <enum>Qt::NoFocus</enum>
                       </property>
-                      <property name="sizePolicy">
-                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                        <horstretch>0</horstretch>
-                        <verstretch>0</verstretch>
-                       </sizepolicy>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QPushButton" name="pushButton_end_measures">
-                      <property name="text">
-                       <string>End series</string>
-                      </property>
-                      <property name="toolTip">
-                       <string>Finish measuring this series</string>
-                      </property>
-                      <property name="sizePolicy">
-                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                        <horstretch>0</horstretch>
-                        <verstretch>0</verstretch>
-                       </sizepolicy>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </item>
-                  <item>
-                   <layout class="QHBoxLayout" name="horizontalLayout_sap">
-                    <property name="spacing">
-                     <number>6</number>
-                    </property>
-                    <property name="leftMargin">
-                     <number>0</number>
-                    </property>
-                    <property name="topMargin">
-                     <number>0</number>
-                    </property>
-                    <property name="rightMargin">
-                     <number>0</number>
-                    </property>
-                    <property name="bottomMargin">
-                     <number>0</number>
-                    </property>
-                    <item>
-                     <widget class="QLabel" name="label_5">
-                      <property name="text">
-                       <string>Sapwood after ring</string>
-                      </property>
-                      <property name="toolTip">
-                       <string>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</string>
-                      </property>
-                     </widget>
-                    </item>
-                    <item>
-                     <widget class="QLineEdit" name="lineEdit_sapwood">
-                      <property name="toolTip">
-                       <string>Number of the last heartwood ring, counted from the start of the series (sapwood begins after it)</string>
+                      <property name="minimumSize">
+                       <size>
+                        <width>104</width>
+                        <height>0</height>
+                       </size>
                       </property>
                       <property name="maximumSize">
                        <size>
-                        <width>52</width>
+                        <width>104</width>
                         <height>16777215</height>
                        </size>
                       </property>
-                      <property name="alignment">
-                       <set>Qt::AlignCenter</set>
+                      <property name="horizontalScrollBarPolicy">
+                       <enum>Qt::ScrollBarAlwaysOff</enum>
                       </property>
                      </widget>
                     </item>
                     <item>
-                     <widget class="QPushButton" name="pushButton_sapwood_beg">
+                     <widget class="QPushButton" name="pushButton_clean">
                       <property name="text">
-                       <string>Starts here</string>
+                       <string>Erase all</string>
                       </property>
                       <property name="toolTip">
-                       <string>The ring just measured is the first sapwood ring</string>
-                      </property>
-                      <property name="sizePolicy">
-                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-                        <horstretch>0</horstretch>
-                        <verstretch>0</verstretch>
-                       </sizepolicy>
+                       <string>Erase every ring of this series and set the counter to zero</string>
                       </property>
                      </widget>
                     </item>
                    </layout>
                   </item>
                  </layout>
-                </item>
-                <item>
-                 <layout class="QVBoxLayout" name="verticalLayout_rings">
+                </widget>
+                <widget class="QWidget" name="page_edges">
+                 <layout class="QVBoxLayout" name="verticalLayout_edges">
                   <property name="spacing">
-                   <number>8</number>
+                   <number>10</number>
                   </property>
                   <property name="leftMargin">
                    <number>0</number>
@@ -866,43 +977,278 @@
                    <number>0</number>
                   </property>
                   <item>
-                   <widget class="QTextEdit" name="textEdit_meas">
-                    <property name="readOnly">
-                     <bool>true</bool>
-                    </property>
-                    <property name="focusPolicy">
-                     <enum>Qt::NoFocus</enum>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>104</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>104</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                    <property name="horizontalScrollBarPolicy">
-                     <enum>Qt::ScrollBarAlwaysOff</enum>
+                   <widget class="QLabel" name="label_edges">
+                    <property name="text">
+                     <string>-</string>
                     </property>
                    </widget>
                   </item>
                   <item>
-                   <widget class="QPushButton" name="pushButton_clean">
-                    <property name="text">
-                     <string>Erase all</string>
+                   <layout class="QGridLayout" name="gridLayout_edges">
+                    <property name="leftMargin">
+                     <number>0</number>
                     </property>
-                    <property name="toolTip">
-                     <string>Erase every ring of this series and set the counter to zero</string>
+                    <property name="topMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="rightMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="bottomMargin">
+                     <number>0</number>
+                    </property>
+                    <property name="horizontalSpacing">
+                     <number>6</number>
+                    </property>
+                    <property name="verticalSpacing">
+                     <number>7</number>
+                    </property>
+                    <item row="0" column="0" colspan="2">
+                     <widget class="QLabel" name="label_inner">
+                      <property name="heading" stdset="0">
+                       <bool>true</bool>
+                      </property>
+                      <property name="text">
+                       <string>Inner end</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="0" column="3" colspan="2">
+                     <widget class="QLabel" name="label_outer">
+                      <property name="heading" stdset="0">
+                       <bool>true</bool>
+                      </property>
+                      <property name="text">
+                       <string>Outer end</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="0">
+                     <widget class="QLabel" name="label_pith">
+                      <property name="text">
+                       <string>Pith</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="1">
+                     <widget class="QComboBox" name="comboBox_pith">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="toolTip">
+                       <string>Is the pith on the sample?</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="3">
+                     <widget class="QLabel" name="label_waney">
+                      <property name="text">
+                       <string>Waney edge</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="4">
+                     <widget class="QComboBox" name="comboBox_waney">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="toolTip">
+                       <string>Is the ring grown last, just under the bark, on the sample?</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="0">
+                     <widget class="QLabel" name="label_unmeasured_in">
+                      <property name="text">
+                       <string>Not measured</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="1">
+                     <widget class="QLineEdit" name="lineEdit_inner">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="maxLength">
+                       <number>4</number>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignCenter</set>
+                      </property>
+                      <property name="toolTip">
+                       <string>Rings between the pith and the first measured ring that you counted but did not measure</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="3">
+                     <widget class="QLabel" name="label_bark">
+                      <property name="text">
+                       <string>Bark</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="2" column="4">
+                     <widget class="QComboBox" name="comboBox_bark">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="sizePolicy">
+                       <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                        <horstretch>0</horstretch>
+                        <verstretch>0</verstretch>
+                       </sizepolicy>
+                      </property>
+                      <property name="toolTip">
+                       <string>Is there bark on the sample?</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="0">
+                     <widget class="QLabel" name="label_to_pith">
+                      <property name="text">
+                       <string>To the pith</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="1">
+                     <widget class="QLineEdit" name="lineEdit_to_pith">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="maxLength">
+                       <number>4</number>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignCenter</set>
+                      </property>
+                      <property name="toolTip">
+                       <string>Estimated number of rings that are missing between the innermost ring on the sample and the pith</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="3">
+                     <widget class="QLabel" name="label_unmeasured_out">
+                      <property name="text">
+                       <string>Not measured</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="3" column="4">
+                     <widget class="QLineEdit" name="lineEdit_outer">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="maxLength">
+                       <number>4</number>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignCenter</set>
+                      </property>
+                      <property name="toolTip">
+                       <string>Rings after the last measured one that you counted but did not measure</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="0">
+                     <widget class="QLabel" name="label_to_pith_error">
+                      <property name="text">
+                       <string>give or take</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="4" column="1">
+                     <widget class="QLineEdit" name="lineEdit_to_pith_error">
+                      <property name="minimumSize">
+                       <size>
+                        <width>92</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                      <property name="maxLength">
+                       <number>4</number>
+                      </property>
+                      <property name="alignment">
+                       <set>Qt::AlignCenter</set>
+                      </property>
+                      <property name="toolTip">
+                       <string>Uncertainty of the estimate, in rings</string>
+                      </property>
+                     </widget>
+                    </item>
+                    <item row="1" column="2">
+                     <spacer name="horizontalSpacer_edges">
+                      <property name="orientation">
+                       <enum>Qt::Horizontal</enum>
+                      </property>
+                      <property name="sizeType">
+                       <enum>QSizePolicy::Fixed</enum>
+                      </property>
+                      <property name="sizeHint" stdset="0">
+                       <size>
+                        <width>10</width>
+                        <height>0</height>
+                       </size>
+                      </property>
+                     </spacer>
+                    </item>
+                   </layout>
+                  </item>
+                  <item>
+                   <spacer name="verticalSpacer_edges">
+                    <property name="orientation">
+                     <enum>Qt::Vertical</enum>
+                    </property>
+                    <property name="sizeHint" stdset="0">
+                     <size>
+                      <width>0</width>
+                      <height>2</height>
+                     </size>
+                    </property>
+                   </spacer>
+                  </item>
+                  <item>
+                   <widget class="QLabel" name="label_edges_hint">
+                    <property name="wordWrap">
+                     <bool>true</bool>
+                    </property>
+                    <property name="text">
+                     <string>Optional. Kept in .fh files; the measured widths and years do not change.</string>
                     </property>
                    </widget>
                   </item>
                  </layout>
-                </item>
-               </layout>
+                </widget>
+               </widget>
               </item>
              </layout>
             </widget>
@@ -938,6 +1284,59 @@
             <number>4</number>
            </property>
            <item>
+            <widget class="QFrame" name="frame_compare">
+             <property name="sizePolicy">
+              <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+               <horstretch>0</horstretch>
+               <verstretch>0</verstretch>
+              </sizepolicy>
+             </property>
+             <layout class="QHBoxLayout" name="horizontalLayout_notice">
+              <property name="spacing">
+               <number>8</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QLabel" name="label_compare_info">
+                <property name="sizePolicy">
+                 <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+                  <horstretch>1</horstretch>
+                  <verstretch>0</verstretch>
+                 </sizepolicy>
+                </property>
+                <property name="text">
+                 <string>-</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="pushButton_notice_hide">
+                <property name="text">
+                 <string>Not here</string>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="toolTip">
+                 <string>You checked the place: hide this notice until another place is found</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </item>
+           <item>
             <widget class="MplWidget" name="widget" native="true">
              <property name="minimumSize">
               <size>
@@ -953,6 +1352,135 @@
              </property>
             </widget>
            </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_compare">
+             <property name="spacing">
+              <number>6</number>
+             </property>
+             <property name="leftMargin">
+              <number>0</number>
+             </property>
+             <property name="topMargin">
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
+             </property>
+             <property name="bottomMargin">
+              <number>0</number>
+             </property>
+             <item>
+              <spacer name="horizontalSpacer_compare">
+               <property name="orientation">
+                <enum>Qt::Horizontal</enum>
+               </property>
+               <property name="sizeHint" stdset="0">
+                <size>
+                 <width>10</width>
+                 <height>0</height>
+                </size>
+               </property>
+              </spacer>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_compare">
+               <property name="text">
+                <string>Compare with</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QComboBox" name="comboBox_compare">
+               <property name="minimumSize">
+                <size>
+                 <width>84</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Draw this series in grey under the one being measured, ring opposite ring</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_compare_left">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Move the grey curve one ring to the left</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QLabel" name="label_compare_offset">
+               <property name="minimumSize">
+                <size>
+                 <width>34</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="alignment">
+                <set>Qt::AlignCenter</set>
+               </property>
+               <property name="text">
+                <string>0</string>
+               </property>
+               <property name="toolTip">
+                <string>How many rings the grey curve is moved</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_compare_right">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="toolTip">
+                <string>Move the grey curve one ring to the right</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="checkBox_compare_reverse">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="text">
+                <string>Reversed</string>
+               </property>
+               <property name="toolTip">
+                <string>Tick when the two series are measured in opposite directions</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QCheckBox" name="checkBox_compare_notice">
+               <property name="focusPolicy">
+                <enum>Qt::NoFocus</enum>
+               </property>
+               <property name="checked">
+                <bool>true</bool>
+               </property>
+               <property name="text">
+                <string>Hints</string>
+               </property>
+               <property name="toolTip">
+                <string>Say when the curves fit better moved by one ring, which can mean a missed or a double boundary</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
           </layout>
          </widget>
         </item>
@@ -962,7 +1490,7 @@
     </item>
    </layout>
   </widget>
-  <widget class="QStatusBar" name="statusbar"/>
+  <widget class="QStatusBar" name="statusbar" />
  </widget>
  <customwidgets>
   <customwidget>
@@ -972,5 +1500,5 @@
    <container>1</container>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources />
 </ui>

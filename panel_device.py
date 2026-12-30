@@ -26,6 +26,7 @@ IDLE_WIDGETS = (
 SESSION_WIDGETS = (
     'pushButton_read_measure', 'pushButton_sapwood_beg',
     'pushButton_delete_measure', 'pushButton_end_measures',
+    'pushButton_reconnect', 'pushButton_position',
     'pushButton_clean', 'lineEdit_sapwood', 'label_5', 'label_width',
     'label_unit', 'label_ring', 'label_year')
 
@@ -38,20 +39,37 @@ def port_is_gone(err):
     return isinstance(err, OSError) or type(err).__module__ == 'termios'
 
 
+def signed(position):
+    '''A counter position below zero comes as a large 32-bit number.'''
+    return position - 2**32 if position > 2**31 else position
+
+
 class PanelDevice:
     # the last reading failed; a late reply may still be on its way
     read_failed = False
     # the port is gone, so the counter may have started again from zero
     port_lost = False
+    # the counter answers, but where the next ring begins is not known: the
+    # user has to go to the last boundary and confirm it
+    position_needed = False
+    # counter position at the end of every ring of the open series and at its
+    # start, None where it is not known
+    ring_ends = ()
+    series_start = None
+    # grows each time the counter starts from zero; older positions are void
+    zero_count = 0
 
     # --- state shown to the user -----------------------------------------
 
     def session_state(self):
         '''"measuring", "lost" (measuring, but the counter does not answer),
+        "position" (measuring, but the start of the next ring is not known),
         "stopped" or "no_counter".'''
         failed = self.dev.status == 0 and not self.testrun
         if self.opened:
-            return 'lost' if failed or self.read_failed else 'measuring'
+            if failed or self.read_failed or self.port_lost:
+                return 'lost'
+            return 'position' if self.position_needed else 'measuring'
         return 'no_counter' if failed else 'stopped'
 
     def update_session_state(self):
@@ -63,6 +81,8 @@ class PanelDevice:
                           translate('PanelDevice', 'MEASURING %s')),
             'lost': ('ldb-warning', theme.SURFACE,
                      translate('PanelDevice', 'NO REPLY - %s')),
+            'position': ('ldb-warning', theme.WARNING_INK,
+                         translate('PanelDevice', 'SET POSITION - %s')),
             'stopped': ('ldb-stopped', theme.INK,
                         translate('PanelDevice', 'Not measuring')),
             'no_counter': ('ldb-warning', theme.WARNING_INK,
@@ -82,11 +102,40 @@ class PanelDevice:
             getattr(ui, name).setEnabled(not self.opened)
         for name in SESSION_WIDGETS:
             getattr(ui, name).setEnabled(bool(self.opened))
+        self.choose_big_button(state)
+        self.choose_device_page()
         # one filled button: the next thing to do
         theme.set_role(ui.pushButton_read_measure, primary=bool(self.opened))
         theme.set_role(ui.pushButton_new_sequence, primary=not self.opened)
         ui.pushButton_new_sequence.setIcon(theme.icon('plus', theme.SURFACE))
         self.update_readout()
+
+    def choose_big_button(self, state):
+        '''"Read ring", or what has to be done before the next ring. The
+        other two never take the keyboard: Space is pressed without looking.
+        '''
+        ui = self.ui
+        broken = state == 'lost' and (self.port_lost or self.dev.status == 0)
+        rings = self.opened.Length() if self.opened else 0
+        ui.pushButton_position.setText(
+            translate('PanelDevice', 'Go back to the end of ring %d,\n'
+                                     'then press here') % rings if rings else
+            translate('PanelDevice', 'Go to the start of the first ring,\n'
+                                     'then press here'))
+        for button, shown in (
+                (ui.pushButton_read_measure,
+                 not broken and state != 'position'),
+                (ui.pushButton_reconnect, broken),
+                (ui.pushButton_position, state == 'position')):
+            button.setVisible(shown)
+            theme.set_role(button, primary=True)
+        if self.opened and ui.pushButton_read_measure.isHidden():
+            self.setFocus()
+
+    def focus_reading(self):
+        '''Give the keyboard back to the measuring session.'''
+        button = self.ui.pushButton_read_measure
+        (self if button.isHidden() else button).setFocus()
 
     def update_readout(self):
         '''The last ring in large type, to be read from the microscope.'''
@@ -107,8 +156,99 @@ class PanelDevice:
                 else '')
             ui.label_year.setText('')
 
+    # --- where each ring ends on the counter -------------------------------
+
+    def counter_is_zero(self):
+        '''The counter was set to zero at the end of the last ring.'''
+        rings = self.opened.Length()
+        self.zero_count += 1
+        self.ring_ends = [None] * rings
+        self.series_start = None
+        if rings:
+            self.ring_ends[-1] = self.dev.origin()
+        else:
+            self.series_start = self.dev.origin()
+        self.read_failed = self.port_lost = self.position_needed = False
+
+    def forget_positions(self):
+        '''The counter may have started again from zero: a difference to an
+        earlier position would be a false width.'''
+        self.zero_count += 1
+        self.ring_ends = [None] * self.opened.Length()
+        self.series_start = None
+        self.position_needed = True
+
+    def measure_from_last_ring(self):
+        '''After a ring was taken away or put back: the next reading starts
+        where the series now ends. If the counter does not know that place,
+        the user has to confirm it.'''
+        origin = self.ring_ends[-1] if self.ring_ends else self.series_start
+        self.position_needed = origin is None
+        if origin is not None and not self.port_lost:
+            self.dev.return_to(origin)
+        self.update_session_state()
+
+    def counter_shows_zero(self):
+        '''Read the counter after it was told to go to zero: a lost command
+        would make the next width too large. 0.05 mm is left for a crank
+        that is not quite still.'''
+        self.dev.discard_input()
+        for _ in range(3):
+            self.dev.read_measurement()
+            if (abs(signed(self.dev.origin()))
+                    <= 0.05 * float(self.setts.impulses)):
+                return True
+        return False
+
+    def confirm_position(self):
+        '''The user has put the crank at the end of the last ring.'''
+        if not self.opened or not self.setup_device():
+            return
+        try:
+            at_zero = self.testrun or self.counter_shows_zero()
+        except Exception as err:
+            self.forget_positions()
+            self.counter_failed(err, translate(
+                'PanelDevice',
+                'The counter did not answer, so the position is not set. '
+                'Leave the crank where it is and try again.'))
+            return
+        if not at_zero:
+            dialogs.warn(
+                self, translate('PanelDevice', 'Position of the crank'),
+                translate('PanelDevice',
+                          'The counter did not go to zero, so the position '
+                          'is not set. Leave the crank where it is and press '
+                          'the button again.'))
+            return
+        self.counter_is_zero()
+        self.update_session_state()
+        self.focus_reading()
+        self.ui.statusbar.showMessage(translate(
+            'PanelDevice',
+            'Position set. Turn the crank to the end of the next ring, then '
+            'press Space'))
+
+    def reconnect_counter(self):
+        '''Open the port again in the middle of a series.'''
+        self.connect_counter()
+        if self.dev.status:
+            self.read_failed = self.port_lost = False
+            self.forget_positions()
+            self.update_session_state()
+            self.ui.statusbar.showMessage(translate(
+                'PanelDevice', 'The counter is connected again'))
+        else:
+            dialogs.warn(
+                self, translate('PanelDevice', 'No reply from the counter'),
+                translate('PanelDevice',
+                          'The counter was not found. Check the cable and '
+                          'that the counter is switched on, then try again. '
+                          'The rings recorded so far stay.'))
+        self.focus_reading()
+
     def start_session(self):
-        self.read_failed = self.port_lost = False
+        self.counter_is_zero()
         self.forget_edits(self.opened.KeyCode())
         self.update_textedit_meas()
         self.update_session_state()
@@ -133,6 +273,7 @@ class PanelDevice:
         if port_is_gone(err):
             self.port_lost = True
             self.dev.status = 0
+            self.forget_positions()
         self.update_session_state()
         dialogs.warn(self, translate('PanelDevice', 'No reply from the counter'),
                      text)
@@ -142,10 +283,23 @@ class PanelDevice:
             'PanelDevice',
             'The connection to the counter is lost, so this ring was not '
             'recorded. Rings recorded so far: %d.\n\n'
-            '1. Press End series and save the sample.\n'
-            '2. Check the cable.\n'
-            '3. Go back to the end of the last recorded ring, select the '
-            'series and press Continue.') % self.opened.Length()
+            '1. Check the cable.\n'
+            '2. Press Connect the counter again.\n'
+            '3. Go back to the end of the last recorded ring and confirm the '
+            'position.') % self.opened.Length()
+
+    def ask_for_position(self, reason):
+        '''The ring just read was not recorded, for `reason`.'''
+        rings = self.opened.Length()
+        dialogs.warn(
+            self, translate('PanelDevice', 'Position of the crank'),
+            reason + '\n\n' + (translate(
+                'PanelDevice',
+                'Go back to the end of ring %d and press the button that '
+                'says so.') % rings if rings else translate(
+                'PanelDevice',
+                'Go to the start of the first ring and press the button that '
+                'says so.')))
 
     @UserDecorators.should_be_opened
     def read_measure(self):
@@ -159,6 +313,13 @@ class PanelDevice:
                 self, translate('PanelDevice', 'No reply from the counter'),
                 self.port_lost_text())
             return
+        if self.position_needed:
+            self.ask_for_position(translate(
+                'PanelDevice',
+                'The program does not know where this ring begins, so nothing '
+                'was recorded.'))
+            return
+        origin = self.dev.origin()
         try:
             if self.read_failed:
                 self.dev.discard_input()
@@ -174,12 +335,25 @@ class PanelDevice:
                 % self.opened.Length()))
             return
         repeated, self.read_failed = self.read_failed, False
+        if repeated and (abs(signed(self.dev.origin()))
+                         < abs(signed(origin))):
+            # nearer to zero than the last boundary, right after a missed
+            # answer: the counter was off and began to count anew
+            self.forget_positions()
+            self.update_session_state()
+            self.ask_for_position(translate(
+                'PanelDevice',
+                'The counter seems to have started again from zero, so this '
+                'ring was not recorded.'))
+            return
         if repeated:
             self.update_session_state()
         if meas > 0:
             self.opened.add_measurement(meas)
+            self.ring_ends.append(self.dev.origin())
             self.forget_edits(self.opened.KeyCode())
             self.mark_unsaved()
+            self.write_recovery()       # before anything else can fail
             self.update_textedit_meas()
             self.sync_db_to_twmeas()
             self.ui.statusbar.showMessage(translate(
@@ -187,6 +361,10 @@ class PanelDevice:
                 'The counter answers again. Check the width of this ring.')
                 if repeated else '')
         else:
+            if self.ring_ends:
+                self.ring_ends[-1] = self.dev.origin()
+            else:
+                self.series_start = self.dev.origin()
             self.ui.statusbar.showMessage(translate(
                 'PanelDevice',
                 'The crank has not moved since the last ring: nothing '
@@ -208,15 +386,28 @@ class PanelDevice:
     @UserDecorators.should_be_opened
     @UserDecorators.select_measure_button
     def delete_last_measure(self):
-        '''deletes last measure from current sequence, redraw textEdit_meas
+        '''Take back the last ring. The next reading is measured from the
+        end of the ring before it.
         '''
         if not self.opened.measurements():
             return
         self.opened.measurements().pop()
+        if self.ring_ends:
+            self.ring_ends.pop()
         self.forget_edits(self.opened.KeyCode())
         self.mark_unsaved()
+        self.write_recovery()
+        self.measure_from_last_ring()
         self.update_textedit_meas()
         self.sync_db_to_twmeas()
+        ring = self.opened.Length() + 1
+        self.ui.statusbar.showMessage(
+            translate('PanelDevice',
+                      'Ring %d deleted. Where it began is not known: set the '
+                      'position') % ring if self.position_needed else
+            translate('PanelDevice',
+                      'Ring %d deleted. The next reading is measured from '
+                      'where it began') % ring)
 
     @UserDecorators.should_be_opened
     def end_sequence(self):
@@ -246,7 +437,11 @@ class PanelDevice:
             # a late answer may wait in the port; the next series opens it
             # again instead of taking that answer for its own
             self.dev.status = 0
-        self.read_failed = self.port_lost = False
+        self.read_failed = self.port_lost = self.position_needed = False
+        self.ring_ends, self.series_start = [], None
+        self.edges_of = seq.KeyCode()
+        self.mark_unsaved()
+        self.write_recovery()
         self.clear_device_panel()
         self.update_session_state()
         # not on a button: a Space pressed out of habit must not start
@@ -318,6 +513,7 @@ class PanelDevice:
                 if self.opened:
                     # the driver no longer knows where the last ring ended
                     self.read_failed = self.port_lost = True
+                    self.forget_positions()
                 self.update_session_state()
         dialogs.warn(
             self, translate('PanelDevice', 'No reply from the counter'),

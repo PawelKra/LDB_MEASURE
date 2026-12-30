@@ -151,9 +151,12 @@ Supported counters:
    counter. Turn the encoder one ring at a time and press **Read ring**
    (or the space bar) to append each width. The measuring panel shows the
    state, the last width, the ring number and the year in large type.
-   **Delete last ring** drops the most recent; **Erase all** clears the
+   **Delete last ring** drops the most recent, and the next reading is
+   measured from where that ring began: after a key pressed too early,
+   delete, crank on to the boundary and read again. **Erase all** clears the
    current session after a question. If the counter does not answer, the
-   panel turns red and says what to do; the rings read so far stay.
+   panel turns red and says what to do; the rings read so far stay (see
+   *When the counter is lost*).
 2. Optionally mark the first sapwood ring with **Starts here** (press it
    right after reading that ring), or type the value. The *Sapwood* field and
    the table's SapWood column show the number of the **last heartwood ring,
@@ -162,7 +165,9 @@ Supported counters:
    rings added later count as sapwood. `.fh` files store the Heidelberg/TSAP
    standard `SapWoodRings=<count>` (`10` here); the old `SapWood=` key is
    still read but no longer written.
-3. **End series** commits the series to the table and the chart.
+3. **End series** commits the series to the table and the chart. The panel
+   then asks what lies beyond the measured rings (see *Pith, waney edge and
+   unmeasured rings*); nobody has to answer.
 4. **Crossdate all** compares every series on the list with every other
    (load a reference set to compare against it); tick a position to give the
    sample that date. **Mean of selected** builds a mean
@@ -174,6 +179,65 @@ Supported counters:
    raised above each other.
 6. **Save** writes the series; the format dropdown picks the on-disk format
    (`.fh` keeps metadata; `.txt` / `.avr` are one file per series).
+
+### When the counter is lost
+
+Pull the cable or switch the counter off in the middle of a series and the
+rings stay. Press **Connect the counter again**, go back to the end of the
+last recorded ring and press the button that names it. That sets the counter
+to zero there; until then nothing is recorded, so no false width can appear.
+The same button comes when the program cannot know where a ring begins, for
+example after **Delete last ring** on rings measured before **Continue**.
+
+### After a crash
+
+Every ring and every edit that is not saved yet is also in a recovery file,
+`recovery-*.json` in the folder of `settings.txt` (see *Configuration*). If
+the program or the computer stops, the next start offers to **Restore** the
+sample, to **Discard** it or to **Decide later**. Restoring does not start
+measuring: go to the end of the last ring, select the series and press
+**Continue**. Saving or closing the sample removes the file. Copies of the
+program that run at the same time have a file each. "No backup copy" in the
+status bar means that the file cannot be written; measuring goes on.
+
+### Pith, waney edge and unmeasured rings
+
+After **End series**, or whenever one series is selected and nothing is being
+measured, the panel shows what is beyond the measured rings. All of it is
+optional and stored in the header of the `.fh` file; widths, length and dates
+never change. `.txt` and `.avr` cannot hold it, and saving says so.
+
+| in the panel | `.fh` field | value |
+|---|---|---|
+| Pith | `Pith` | `P` present, `-` absent |
+| Waney edge | `WaldKante` | `WK` present, `---` absent, `WK?` uncertain |
+| Bark | `Bark` | `B` present, `-` absent |
+| Not measured, inner end | with the pith `MissingRingsBefore`, else `UnmeasuredRingsBefore` | rings counted |
+| To the pith, give or take | `MissingRingsBefore`, `DeltaMissingRingsBefore` | estimate, unmeasured rings included |
+| Not measured, outer end | `MissingRingsAfter` | rings counted |
+
+All names but `UnmeasuredRingsBefore` are standard Heidelberg fields. A code
+read from a file, such as `WaldKante=WKE`, stays until another state is
+chosen. Every other header field of a loaded `.fh` file is kept as well, in
+its place; an attribute filled in under *Attributes* replaces the field of the
+same name. The *LabNotes* column shows the name a loaded series had, followed
+by its own notes. The field `Dated` is left out once you change the date of a
+loaded series. The *Bark* column is stored as `Bark`; numbers that older versions
+stored from it as `pith_growth` are still shown there.
+
+### Comparing with another radius while measuring
+
+Choose a series under **Compare with** below the chart. It is drawn in grey
+under the one being measured, ring opposite ring, with a strip that shows
+where both go the same way (grey, up) or not (red, down). The arrows, or
+Ctrl+Left and Ctrl+Right (Cmd on a Mac), move it by a ring; **Reversed** is
+for radii measured in opposite directions.
+
+When the last rings fit clearly better moved by one ring, a line above the
+chart names the place to look at: a boundary may be missed or double. It is a
+hint, not a finding: it needs about 15 rings after the place, works well only
+when the two curves are similar, and is sometimes wrong. It never changes a
+ring. **Not here** hides it for that place, **Hints** switches it off.
 
 ---
 
@@ -283,7 +347,7 @@ separately.
 | file(s) | role |
 |---------|------|
 | `LDB_Measure.py` | entry point, main window, wiring |
-| `panel_*.py` | mixin classes, one per area of the main window (sample, measurements, chart, device, places) |
+| `panel_*.py` | mixin classes, one per area of the main window (sample, measurements, chart, device, places, edges, comparison, recovery) |
 | `classes.py` | Qt-free model + statistics: `Sequence`, `DataBase`, cross-dating, means |
 | `dendro/io.py` | file-format registry (`.fh` `.pos` `.rwl` `.avr` `.r*` `.txt`, plus `.csv` / `.json` export) |
 | `devices.py` | counter drivers (`minimalmodbus` / `pyserial`) |
@@ -291,6 +355,7 @@ separately.
 | `respath.py` | resource and user-config paths (source vs. frozen) |
 | `sett_window.py`, `ccres_window.py`, `ccopt_window.py`, `editWindow.py` | secondary dialogs |
 | `ui_LDB_*.py` | generated layouts (edit the `.ui` files, then run `python scripts/build_ui.py`; `--check` tells whether they are current) |
+| `edges.py`, `live_check.py`, `recovery.py` | Qt-free: pith / waney edge / unmeasured rings in the header; comparison with a reference while measuring; the recovery file |
 | `mplwidget.py` | the embedded matplotlib canvas |
 | `theme.py`, `plotstyle.py`, `era_axis.py` | the look: colours, style sheet and icons; chart style; a year axis without a year 0 |
 | `ikonki/theme/` | the icons (Lucide, licence alongside; `ldb-*` drawn for this program) |

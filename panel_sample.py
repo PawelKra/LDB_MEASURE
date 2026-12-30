@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import QTableWidgetItem, QWidget, QFileDialog, \
 
 import classes
 import dialogs
+import edges
 import theme
 from dendro import io as dio
 
@@ -114,6 +115,9 @@ class PanelSample:
         self._redo_stack = []
 
         QWidget.setFocus(self.ui.pushButton_new_sequence)
+        self.edges_of = None
+        self.edges_warned = False
+        self.reset_compare()
         self.redraw_chart()
         self.update_session_state()
         self.ui.statusbar.showMessage(translate(
@@ -175,6 +179,39 @@ class PanelSample:
         sd.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         sd.blockSignals(False)
 
+    @staticmethod
+    def with_fields(src, univ):
+        '''A new Sequence with the header fields of `src` and the attributes
+        `univ` of the sample. An attribute with a value replaces the field of
+        the series; an edge recorded for the series beats the attribute.
+        Without rings: the caller adds those.'''
+        own = {}
+        if src is not None:
+            # the table shows these two and has the last word
+            own = {key: val for key, val in src.sample.items()
+                   if key not in src.forb_keys
+                   and key not in ('Refs', 'LabNotes')}
+            if src.file_begin not in (None, src.DateBegin()):
+                # "Undated" would contradict the date given here
+                own.pop('Dated', None)
+        spelling = {key.lower(): key for key in own}
+        shared = {}
+        for key, val in univ.items():
+            key = spelling.get(key.lower(), key)
+            if (edges.canonical(key) in edges.KEYS and src is not None
+                    and edges.own(src, edges.canonical(key))):
+                val = own[edges.canonical(key)]
+            shared[key] = val
+        if src is not None and src.header_order:
+            fields = {**own, **shared}
+        else:
+            fields = {**shared, **{key: val for key, val in own.items()
+                                   if key not in shared}}
+        seq = classes.Sequence(fields)
+        if src is not None:
+            seq.header_order = list(src.header_order)
+        return seq
+
     @UserDecorators.should_be_closed
     def save_sample(self):  # noqa
         '''Saves current sequences and means with attributes to adequate
@@ -204,7 +241,9 @@ class PanelSample:
         mname = univ['KeyCode']
 
         for i in range(len(self.order)):
-            stmp = classes.Sequence(univ)
+            src = self.stack.get(
+                's', str(self.ui.tableWidget_meas.item(i, 0).text()))
+            stmp = self.with_fields(src, univ)
             for j in range(4, len(self.setts.def_sample_headers)):
                 rv = str(self.ui.tableWidget_meas.item(i, j).text())
                 if j == 4:
@@ -213,7 +252,6 @@ class PanelSample:
                     stmp.setDateBegin(dbeg)
                     # set proper KeyCode
                     kc = str(self.ui.tableWidget_meas.item(i, 0).text())
-                    src = self.stack.get('s', kc)
                     stmp.update_measurements(
                         src.measurements() if src is not None else [])
                     adds = '_' + kc
@@ -232,14 +270,8 @@ class PanelSample:
                             stmp.set_sapwood_index(rv)
                         except ValueError:
                             stmp.set_sapwood(src.SapWood() if src else 0)
-                if rv != '':
-                    if j == 5:
-                        try:
-                            stmp.set_meta('pith_growth', int(rv))
-                        except ValueError:
-                            stmp.set_meta('Bark', rv)
-                    if j > 5:
-                        stmp.set_meta(self.setts.def_sample_headers[j], rv)
+                if rv != '' and j > 5:
+                    stmp.set_meta(self.setts.def_sample_headers[j], rv)
 
             if self.order[i][0] == 'R':
                 rdict[stmp.KeyCode()] = stmp
@@ -300,10 +332,19 @@ class PanelSample:
         if len(self.test_samples) > 0:
             return True
 
+        text = (translate('PanelSample', 'Saved: %d means, %d samples')
+                % (len(mdict), len(rdict)))
+        lost = [name for name in self.order
+                if edges.recorded(self.stack.get('s', name))]
+        if ext not in ('.fh', '.json') and lost and not self.edges_warned:
+            self.edges_warned = True
+            text += '\n\n' + translate(
+                'PanelSample',
+                '%s files cannot hold pith, waney edge, bark and unmeasured '
+                'rings, which are recorded for: %s. Save as .fh too to keep '
+                'them.') % (ext, ', '.join(lost))
         dialogs.message(
-            self, translate('PanelSample', 'Sample saved'),
-            translate('PanelSample', 'Saved: %d means, %d samples')
-            % (len(mdict), len(rdict)))
+            self, translate('PanelSample', 'Sample saved'), text)
         return True
 
     @UserDecorators.should_be_closed

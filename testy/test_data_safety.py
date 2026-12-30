@@ -258,7 +258,7 @@ def test_missed_answer_keeps_the_session_and_can_be_repeated(
     assert main_window.session_state() == 'measuring'
 
 
-def test_pulled_cable_stops_reading_until_continue(
+def test_pulled_cable_stops_reading_until_the_position_is_set(
         main_window, messages, fake_counter, monkeypatch):
     seq = measure(main_window, 100, 110)
     fake_counter.error = serial.SerialException('gone')
@@ -269,7 +269,7 @@ def test_pulled_cable_stops_reading_until_continue(
     more(main_window, 4321)
     assert fake_counter.reads == reads
     assert seq.measurements() == [100, 110]
-    assert 'Continue' in messages[-1]
+    assert 'confirm the position' in messages[-1]
 
     end(main_window)
     import panel_device

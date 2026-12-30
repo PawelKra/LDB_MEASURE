@@ -89,7 +89,10 @@ class PanelMeasurements:
                 self.ui.tableWidget_meas.removeRow(i)
                 self.order.remove(name)
                 self.forget_edits(name)
+                self.forget_compared(name)
         self.ui.tableWidget_meas.blockSignals(False)
+        # another series may get the name of a deleted one
+        self.select_edges()
         self.mark_unsaved()
         self.redraw_chart()
 
@@ -174,7 +177,14 @@ class PanelMeasurements:
         # and add it to all structures; its own KeyCode may be the same as a
         # name already on the list, so compare the objects
         if self.stack.get('s', mseq.KeyCode()) is not mseq:
-            mseq.set_meta('LabNotes', mseq.KeyCode())
+            # the name it had, before the notes it brings along
+            name = str(mseq.KeyCode())
+            note = str(mseq.export_meta('LabNotes')).strip()
+            if note and note != name:
+                name = (note if name == 'Unknown'
+                        or note.startswith(name + ' | ')
+                        else name + ' | ' + note)
+            mseq.set_meta('LabNotes', name)
             mseq.set_meta('KeyCode', 'R'+self.nextR())
             self.order.append(mseq.KeyCode())
             self.stack.add_seq('s', {mseq.KeyCode(): mseq})
@@ -190,7 +200,7 @@ class PanelMeasurements:
             str(mseq.DateEnd()),
             str(mseq.Length()),
             mseq.sapwood_index_text(),
-            str(mseq.pith_growth()),
+            mseq.bark_text(),
             str(mseq.export_meta('Refs')),
             str(mseq.export_meta('LabNotes')),
         ]
@@ -274,7 +284,9 @@ class PanelMeasurements:
             # normalised value (or the old one back after bad input)
             twi = seq.sapwood_index_text()
         if col == 5:
-            seq.set_meta('Bark', txt)
+            seq.set_bark_text(txt)
+            if self.edge_series() is seq:
+                self.show_edges(seq)
         self.mark_unsaved()
 
         if twi is not False:
@@ -303,6 +315,14 @@ class PanelMeasurements:
 
         self.ui.tableWidget_meas.blockSignals(False)
         self.redraw_chart()
+
+    def show_bark(self, seq):
+        '''Refresh the Bark cell of one series.'''
+        tw = self.ui.tableWidget_meas
+        tw.blockSignals(True)
+        tw.setItem(self.order.index(seq.KeyCode()), 5,
+                   self.meas_cell(5, seq.bark_text()))
+        tw.blockSignals(False)
 
     def keyPressEvent(self, e):
         key = e.key()

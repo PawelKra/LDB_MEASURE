@@ -1,7 +1,7 @@
 import logging
 import os
 import sys
-from PyQt6.QtCore import QCoreApplication, QEvent, Qt
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt, QTimer
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QMainWindow, QApplication
 
@@ -17,6 +17,9 @@ from panel_attributes import PanelAttributes
 from panel_measurements import PanelMeasurements
 from panel_device import PanelDevice
 from panel_chart import PanelChart
+from panel_compare import PanelCompare
+from panel_edges import PanelEdges
+from panel_recovery import PanelRecovery
 from sett_window import SettWindow
 import crash_guard
 import dialogs
@@ -34,6 +37,9 @@ class LDB_Form(QMainWindow,
                PanelMeasurements,
                PanelDevice,
                PanelChart,
+               PanelCompare,
+               PanelEdges,
+               PanelRecovery,
                ):
 
     def __init__(self):
@@ -96,11 +102,14 @@ class LDB_Form(QMainWindow,
                                                 self.delete_last_measure)
         self.ui.pushButton_end_measures.clicked.connect(self.end_sequence)
         self.ui.pushButton_clean.clicked.connect(self.clean)
+        self.ui.pushButton_reconnect.clicked.connect(self.reconnect_counter)
+        self.ui.pushButton_position.clicked.connect(self.confirm_position)
 
         self.ui.tableWidget_meas.cellChanged.connect(self.sync_twmeas_to_db)
         self.ui.widget.canvas.mpl_connect(
                                         'button_press_event', self.mouseClick)
         self.ui.tableWidget_attr.cellChanged.connect(self.mark_unsaved)
+        self.ui.lineEdit_sapwood.textChanged.connect(self.recovery_later)
         self.ui.lineEdit_sapwood.returnPressed.connect(
             self.ui.pushButton_read_measure.setFocus)
         for widget in (self.ui.pushButton_read_measure,
@@ -110,6 +119,9 @@ class LDB_Form(QMainWindow,
 
         theme.prepare(self)
         theme.muted(self.ui.label_unit)
+        self.init_edges()
+        self.init_compare()
+        self.init_recovery()
         # the rows are named R1, M1, ...; the names of the attributes are
         self.ui.tableWidget_meas.verticalHeader().hide()
         # not hide(): a hidden header does not stretch its column
@@ -159,6 +171,7 @@ class LDB_Form(QMainWindow,
                 % self.opened.KeyCode())
             event.ignore()
         elif self.may_drop_sample():
+            self.close_recovery()
             event.accept()
         else:
             event.ignore()
@@ -221,5 +234,6 @@ if __name__ == "__main__":
     crash_guard.install()
     form = LDB_Form()
     form.show()
+    QTimer.singleShot(0, form.offer_recovery)
     app.exec()
     sys.exit(0)

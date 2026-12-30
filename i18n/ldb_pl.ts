@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="pl_PL" sourcelanguage="en">
-<context>
+  <context>
     <name>CrashGuard</name>
     <message>
         <location filename="../crash_guard.py" line="33" />
@@ -305,32 +305,32 @@
 </context><context>
     <name>LDB_Form</name>
     <message>
-        <location filename="../LDB_Measure.py" line="123" />
+        <location filename="../LDB_Measure.py" line="135" />
         <source>Ready to work!</source>
         <translation>Gotowy do pracy!</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="126" />
+        <location filename="../LDB_Measure.py" line="138" />
         <source>No settings found - open Settings to set the counter port / device type</source>
         <translation>Brak ustawień - otwórz Ustawienia i wybierz port oraz typ licznika</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="155" />
+        <location filename="../LDB_Measure.py" line="167" />
         <source>Series not finished</source>
         <translation>Seria niezakończona</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="156" />
+        <location filename="../LDB_Measure.py" line="168" />
         <source>The series %s is still being measured. Press End series first, then close the program.</source>
         <translation>Seria %s jest jeszcze mierzona. Najpierw naciśnij Zakończ serię, potem zamknij program.</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="189" />
+        <location filename="../LDB_Measure.py" line="202" />
         <source>New settings applied. The counter port is open.</source>
         <translation>Zastosowano nowe ustawienia. Port licznika jest otwarty.</translation>
     </message>
     <message>
-        <location filename="../LDB_Measure.py" line="192" />
+        <location filename="../LDB_Measure.py" line="205" />
         <source>New settings applied. The counter port could not be opened.</source>
         <translation>Zastosowano nowe ustawienia. Nie udało się otworzyć portu licznika.</translation>
     </message>
@@ -500,6 +500,11 @@
         <location filename="../ui_LDB_measure.ui" line="0" />
         <location filename="../ui_LDB_measure.ui" line="0" />
         <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
         <source>-</source>
         <translation>-</translation>
     </message>
@@ -532,6 +537,21 @@
         <location filename="../ui_LDB_measure.ui" line="0" />
         <source>Record the width since the last ring (Space)</source>
         <translation>Zapisz szerokość od ostatniego słoja (spacja)</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Connect the counter again</source>
+        <translation>Połącz licznik ponownie</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Open the counter port again. The rings of this series stay.</source>
+        <translation>Otwórz port licznika od nowa. Słoje tej serii zostają.</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Set the counter to zero here: the next ring is measured from this place</source>
+        <translation>Wyzeruj licznik w tym miejscu: następny słój będzie mierzony stąd</translation>
     </message>
     <message>
         <location filename="../ui_LDB_measure.ui" line="0" />
@@ -584,188 +604,437 @@
         <source>Erase every ring of this series and set the counter to zero</source>
         <translation>Wymaż wszystkie słoje tej serii i wyzeruj licznik</translation>
     </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Inner end</source>
+        <translation>Początek</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Outer end</source>
+        <translation>Koniec</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Pith</source>
+        <translation>Rdzeń</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Is the pith on the sample?</source>
+        <translation>Czy na próbie jest rdzeń?</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Waney edge</source>
+        <translation>Podkorowy</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Is the ring grown last, just under the bark, on the sample?</source>
+        <translation>Czy na próbie jest słój podkorowy, czyli ostatni przyrost pod korą (oflis, waney edge)?</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Not measured</source>
+        <translation>Niezmierzone</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Rings between the pith and the first measured ring that you counted but did not measure</source>
+        <translation>Słoje między rdzeniem a pierwszym zmierzonym słojem, które policzyłeś bez mierzenia</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Bark</source>
+        <translation>Kora</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Is there bark on the sample?</source>
+        <translation>Czy na próbie jest kora?</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>To the pith</source>
+        <translation>Do rdzenia ok.</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Estimated number of rings that are missing between the innermost ring on the sample and the pith</source>
+        <translation>Szacowana liczba słojów, których brakuje między najstarszym słojem na próbie a rdzeniem</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Rings after the last measured one that you counted but did not measure</source>
+        <translation>Słoje po ostatnim zmierzonym, które policzyłeś bez mierzenia</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>give or take</source>
+        <translation>± słojów</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Uncertainty of the estimate, in rings</source>
+        <translation>Niepewność szacunku, w słojach</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Optional. Kept in .fh files; the measured widths and years do not change.</source>
+        <translation>Nieobowiązkowe. Zapisuje się w plikach .fh, nie zmienia szerokości ani lat.</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Not here</source>
+        <translation>Tu jest dobrze</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>You checked the place: hide this notice until another place is found</source>
+        <translation>Miejsce sprawdzone: ukryj tę uwagę, dopóki nie pojawi się inne miejsce</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Compare with</source>
+        <translation>Porównaj z</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Draw this series in grey under the one being measured, ring opposite ring</source>
+        <translation>Rysuj tę serię na szaro pod mierzoną, słój naprzeciw słoja</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Move the grey curve one ring to the left</source>
+        <translation>Przesuń szarą krzywą o jeden słój w lewo</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>0</source>
+        <translation>0</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>How many rings the grey curve is moved</source>
+        <translation>O ile słojów przesunięta jest szara krzywa</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Move the grey curve one ring to the right</source>
+        <translation>Przesuń szarą krzywą o jeden słój w prawo</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Reversed</source>
+        <translation>Odwróć</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Tick when the two series are measured in opposite directions</source>
+        <translation>Zaznacz, gdy obie serie mierzono w przeciwnych kierunkach</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Hints</source>
+        <translation>Uwagi</translation>
+    </message>
+    <message>
+        <location filename="../ui_LDB_measure.ui" line="0" />
+        <source>Say when the curves fit better moved by one ring, which can mean a missed or a double boundary</source>
+        <translation>Pokaż uwagę, gdy krzywe pasują lepiej po przesunięciu o jeden słój. Może to oznaczać pominiętą albo podwójną granicę</translation>
+    </message>
 </context><context>
     <name>PanelChart</name>
     <message>
-        <location filename="../panel_chart.py" line="85" />
+        <location filename="../panel_chart.py" line="98" />
         <source>Year</source>
         <translation>Rok</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="86" />
+        <location filename="../panel_chart.py" line="100" />
         <source>Ring width (1/100 mm)</source>
         <translation>Szerokość słoja (1/100 mm)</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="92" />
+        <location filename="../panel_chart.py" line="101" />
+        <source>1/100 mm</source>
+        <translation>1/100 mm</translation>
+    </message>
+    <message>
+        <location filename="../panel_chart.py" line="107" />
         <source>Each next curve is raised by %d (Up and Down keys change it)</source>
         <translation>Każda następna krzywa jest wyżej o %d (zmieniają to strzałki w górę i w dół)</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="170" />
-        <location filename="../panel_chart.py" line="106" />
+        <location filename="../panel_chart.py" line="189" />
+        <location filename="../panel_chart.py" line="125" />
         <source>%s, year %d: %.2f mm</source>
         <translation>%s, rok %d: %.2f mm</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="158" />
+        <location filename="../panel_chart.py" line="177" />
         <source>Select one series in the table to edit its rings</source>
         <translation>Zaznacz w tabeli jedną serię, aby edytować jej słoje</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="168" />
+        <location filename="../panel_chart.py" line="187" />
         <source>%s has no ring here</source>
         <translation>%s nie ma tu słoja</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="176" />
+        <location filename="../panel_chart.py" line="195" />
         <source>Delete ring</source>
         <translation>Usuń słój</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="178" />
+        <location filename="../panel_chart.py" line="197" />
         <source>Insert ring before...</source>
         <translation>Wstaw słój przed...</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="180" />
+        <location filename="../panel_chart.py" line="199" />
         <source>Change width...</source>
         <translation>Zmień szerokość...</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="188" />
+        <location filename="../panel_chart.py" line="207" />
         <source>Undo ring edit</source>
         <translation>Cofnij edycję słoja</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="191" />
+        <location filename="../panel_chart.py" line="210" />
         <source>Redo ring edit</source>
         <translation>Ponów edycję słoja</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="270" />
+        <location filename="../panel_chart.py" line="297" />
         <source>Nothing to undo</source>
         <translation>Nie ma czego cofnąć</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="276" />
+        <location filename="../panel_chart.py" line="303" />
         <source>Cannot undo: sample %s is gone</source>
         <translation>Nie można cofnąć: próbki %s już nie ma</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="281" />
+        <location filename="../panel_chart.py" line="308" />
         <source>Undid ring edit on %s</source>
         <translation>Cofnięto edycję słoja w próbce %s</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="287" />
+        <location filename="../panel_chart.py" line="314" />
         <source>Nothing to redo</source>
         <translation>Nie ma czego ponowić</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="293" />
+        <location filename="../panel_chart.py" line="320" />
         <source>Cannot redo: sample %s is gone</source>
         <translation>Nie można ponowić: próbki %s już nie ma</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="298" />
+        <location filename="../panel_chart.py" line="325" />
         <source>Redid ring edit on %s</source>
         <translation>Ponowiono edycję słoja w próbce %s</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="345" />
+        <location filename="../panel_chart.py" line="384" />
         <source>Width in 1/100 mm:</source>
         <translation>Szerokość w 1/100 mm:</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="351" />
+        <location filename="../panel_chart.py" line="390" />
         <source>Deleted increment in %s (at year %d)</source>
         <translation>Usunięto przyrost w próbce %s (rok %d)</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="358" />
+        <location filename="../panel_chart.py" line="397" />
         <source>Insert a ring before year %d</source>
         <translation>Wstaw słój przed rokiem %d</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="364" />
+        <location filename="../panel_chart.py" line="403" />
         <source>Added increment in %s (at year %d)</source>
         <translation>Dodano przyrost w próbce %s (rok %d)</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="371" />
+        <location filename="../panel_chart.py" line="410" />
         <source>Width of the ring in year %d</source>
         <translation>Szerokość słoja w roku %d</translation>
     </message>
     <message>
-        <location filename="../panel_chart.py" line="377" />
+        <location filename="../panel_chart.py" line="416" />
         <source>Changed increment in %s (at year %d)</source>
         <translation>Zmieniono przyrost w próbce %s (rok %d)</translation>
     </message>
 </context><context>
+    <name>PanelCompare</name>
+    <message>
+        <location filename="../panel_compare.py" line="131" />
+        <source>nothing</source>
+        <translation>niczym</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="196" />
+        <source>%s and %s: same direction in %d %% of %d steps</source>
+        <translation>%s i %s: zgodny kierunek w %d %% z %d zmian</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="203" />
+        <source>%s and %s: no rings side by side yet</source>
+        <translation>%s i %s: jeszcze nie ma słojów obok siebie</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="208" />
+        <source>, last %d steps: r = %.2f</source>
+        <translation>, ostatnie %d zmian: r = %.2f</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="223" />
+        <source>From about ring %d the curves fit better with one ring more: check for a missed boundary</source>
+        <translation>Mniej więcej od słoja %d krzywe pasują lepiej z jednym słojem więcej: sprawdź, czy nie pominięto granicy</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="227" />
+        <source>From about ring %d the curves fit better with one ring fewer: check for a double boundary</source>
+        <translation>Mniej więcej od słoja %d krzywe pasują lepiej z jednym słojem mniej: sprawdź, czy granica nie jest podwójna</translation>
+    </message>
+    <message>
+        <location filename="../panel_compare.py" line="237" />
+        <source>ring %d?</source>
+        <translation>słój %d?</translation>
+    </message>
+</context><context>
     <name>PanelDevice</name>
     <message>
-        <location filename="../panel_device.py" line="63" />
+        <location filename="../panel_device.py" line="81" />
         <source>MEASURING %s</source>
         <translation>POMIAR %s</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="65" />
+        <location filename="../panel_device.py" line="83" />
         <source>NO REPLY - %s</source>
         <translation>BRAK ODPOWIEDZI - %s</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="67" />
+        <location filename="../panel_device.py" line="85" />
+        <source>SET POSITION - %s</source>
+        <translation>USTAW POZYCJĘ - %s</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="87" />
         <source>Not measuring</source>
         <translation>Pomiar zatrzymany</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="69" />
+        <location filename="../panel_device.py" line="89" />
         <source>Counter not connected</source>
         <translation>Brak licznika</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="100" />
+        <location filename="../panel_device.py" line="121" />
+        <source>Go back to the end of ring %d,
+then press here</source>
+        <translation>Wróć na koniec słoja %d
+i naciśnij tutaj</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="123" />
+        <source>Go to the start of the first ring,
+then press here</source>
+        <translation>Ustaw początek pierwszego słoja
+i naciśnij tutaj</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="149" />
         <source>Ring %d</source>
         <translation>Słój %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="102" />
+        <location filename="../panel_device.py" line="151" />
         <source>Year %d</source>
         <translation>Rok %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="106" />
+        <location filename="../panel_device.py" line="155" />
         <source>No rings yet</source>
         <translation>Brak słojów</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="116" />
-        <source>Turn the crank to the end of a ring, then press Space</source>
-        <translation>Kręć korbą do końca słoja, potem naciśnij spację</translation>
+        <location filename="../panel_device.py" line="211" />
+        <source>The counter did not answer, so the position is not set. Leave the crank where it is and try again.</source>
+        <translation>Licznik nie odpowiedział, więc pozycja nie jest ustawiona. Nie ruszaj korby i spróbuj ponownie.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="323" />
-        <location filename="../panel_device.py" line="159" />
-        <location filename="../panel_device.py" line="137" />
+        <location filename="../panel_device.py" line="295" />
+        <location filename="../panel_device.py" line="218" />
+        <source>Position of the crank</source>
+        <translation>Pozycja korby</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="219" />
+        <source>The counter did not go to zero, so the position is not set. Leave the crank where it is and press the button again.</source>
+        <translation>Licznik się nie wyzerował, więc pozycja nie jest ustawiona. Nie ruszaj korby i naciśnij przycisk jeszcze raz.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="227" />
+        <source>Position set. Turn the crank to the end of the next ring, then press Space</source>
+        <translation>Pozycja ustawiona. Przesuń korbą na koniec następnego słoja i naciśnij spację</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="239" />
+        <source>The counter is connected again</source>
+        <translation>Licznik znów jest połączony</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="519" />
+        <location filename="../panel_device.py" line="313" />
+        <location filename="../panel_device.py" line="278" />
+        <location filename="../panel_device.py" line="243" />
         <source>No reply from the counter</source>
         <translation>Licznik nie odpowiada</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="141" />
-        <source>The connection to the counter is lost, so this ring was not recorded. Rings recorded so far: %d.
-
-1. Press End series and save the sample.
-2. Check the cable.
-3. Go back to the end of the last recorded ring, select the series and press Continue.</source>
-        <translation>Program stracił połączenie z licznikiem i nie zapisał tego słoja. Zapisane słoje: %d.
-
-1. Naciśnij Zakończ serię i zapisz próbkę.
-2. Sprawdź kabel.
-3. Wróć na koniec ostatniego zapisanego słoja, zaznacz serię i naciśnij Kontynuuj.</translation>
+        <location filename="../panel_device.py" line="244" />
+        <source>The counter was not found. Check the cable and that the counter is switched on, then try again. The rings recorded so far stay.</source>
+        <translation>Nie znaleziono licznika. Sprawdź kabel i czy licznik jest włączony, potem spróbuj ponownie. Zapisane dotąd słoje zostają.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="169" />
+        <location filename="../panel_device.py" line="256" />
+        <source>Turn the crank to the end of a ring, then press Space</source>
+        <translation>Kręć korbą do końca słoja, potem naciśnij spację</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="282" />
+        <source>The connection to the counter is lost, so this ring was not recorded. Rings recorded so far: %d.
+
+1. Check the cable.
+2. Press Connect the counter again.
+3. Go back to the end of the last recorded ring and confirm the position.</source>
+        <translation>Połączenie z licznikiem jest zerwane, więc ten słój nie został zapisany. Zapisane dotąd słoje: %d.
+
+1. Sprawdź kabel.
+2. Naciśnij Połącz licznik ponownie.
+3. Wróć na koniec ostatniego zapisanego słoja i potwierdź pozycję.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="296" />
+        <source>Go back to the end of ring %d and press the button that says so.</source>
+        <translation>Wróć na koniec słoja %d i naciśnij przycisk z tym poleceniem.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="299" />
+        <source>Go to the start of the first ring and press the button that says so.</source>
+        <translation>Ustaw początek pierwszego słoja i naciśnij przycisk z tym poleceniem.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="317" />
+        <source>The program does not know where this ring begins, so nothing was recorded.</source>
+        <translation>Program nie wie, gdzie zaczyna się ten słój, więc nic nie zapisał.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="330" />
         <source>The counter did not answer, so this ring was not recorded. Rings recorded so far: %d.
 
 Leave the crank where it is and press Read ring again.</source>
@@ -774,44 +1043,81 @@ Leave the crank where it is and press Read ring again.</source>
 Nie ruszaj korby i jeszcze raz naciśnij Odczytaj słój.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="185" />
+        <location filename="../panel_device.py" line="344" />
+        <source>The counter seems to have started again from zero, so this ring was not recorded.</source>
+        <translation>Licznik prawdopodobnie zaczął liczyć od zera, więc ten słój nie został zapisany.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="359" />
         <source>The counter answers again. Check the width of this ring.</source>
         <translation>Licznik znów odpowiada. Sprawdź szerokość tego słoja.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="190" />
+        <location filename="../panel_device.py" line="368" />
         <source>The crank has not moved since the last ring: nothing recorded</source>
         <translation>Korba nie ruszyła się od ostatniego słoja: nic nie zapisano</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="234" />
+        <location filename="../panel_device.py" line="405" />
+        <source>Ring %d deleted. Where it began is not known: set the position</source>
+        <translation>Słój %d usunięty. Program nie wie, gdzie się zaczynał: ustaw pozycję</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="408" />
+        <source>Ring %d deleted. The next reading is measured from where it began</source>
+        <translation>Słój %d usunięty. Następny odczyt liczy się od miejsca, w którym się zaczynał</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="425" />
         <source>Sapwood</source>
         <translation>Biel</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="235" />
+        <location filename="../panel_device.py" line="426" />
         <source>Sapwood: "%s" is not a ring number between 0 and %d (the last heartwood ring, counted from the start of the series).</source>
         <translation>Biel: „%s” nie jest numerem słoja od 0 do %d (ostatni słój twardzieli, licząc od początku serii).</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="260" />
+        <location filename="../panel_device.py" line="455" />
         <source>Series %s ended. Rings: %d</source>
         <translation>Zakończono serię %s. Słoje: %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="270" />
+        <location filename="../panel_device.py" line="465" />
         <source>Erase all rings</source>
         <translation>Wymaż wszystkie słoje</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="271" />
+        <location filename="../panel_device.py" line="466" />
         <source>Erase every ring of %s and start again from zero? Rings: %d. This cannot be undone.</source>
         <translation>Wymazać wszystkie słoje serii %s i zacząć od zera? Słoje: %d. Tego nie da się cofnąć.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="324" />
+        <location filename="../panel_device.py" line="520" />
         <source>No device found. Check the cable and that the counter is switched on, then try again. If the port has changed, set it in Settings.</source>
         <translation>Nie znaleziono licznika. Sprawdź kabel i czy licznik jest włączony, potem spróbuj ponownie. Jeśli zmienił się port, ustaw go w Ustawieniach.</translation>
+    </message>
+</context><context>
+    <name>PanelEdges</name>
+    <message>
+        <location filename="../panel_edges.py" line="37" />
+        <source>present</source>
+        <translation>jest</translation>
+    </message>
+    <message>
+        <location filename="../panel_edges.py" line="38" />
+        <source>absent</source>
+        <translation>brak</translation>
+    </message>
+    <message>
+        <location filename="../panel_edges.py" line="39" />
+        <source>uncertain</source>
+        <translation>niepewny</translation>
+    </message>
+    <message>
+        <location filename="../panel_edges.py" line="81" />
+        <source>What is beyond the measured rings of %s?</source>
+        <translation>Co jest poza zmierzonymi słojami %s?</translation>
     </message>
 </context><context>
     <name>PanelMeasurements</name>
@@ -842,42 +1148,42 @@ Nie ruszaj korby i jeszcze raz naciśnij Odczytaj słój.</translation>
         <translation>Usunąć %s z tej próbki? Tego nie da się cofnąć. Zapisane już pliki zostają na dysku.</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="114" />
+        <location filename="../panel_measurements.py" line="117" />
         <source>Crossdating</source>
         <translation>Datowanie krzyżowe</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="115" />
+        <location filename="../panel_measurements.py" line="118" />
         <source>Crossdating could not run: %s</source>
         <translation>Nie udało się uruchomić datowania krzyżowego: %s</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="128" />
+        <location filename="../panel_measurements.py" line="131" />
         <source>Mean</source>
         <translation>Średnia</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="129" />
+        <location filename="../panel_measurements.py" line="132" />
         <source>Select at least one sample to average.</source>
         <translation>Zaznacz co najmniej jedną próbkę do uśrednienia.</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="142" />
+        <location filename="../panel_measurements.py" line="145" />
         <source>Mean with a gap</source>
         <translation>Średnia z luką</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="143" />
+        <location filename="../panel_measurements.py" line="146" />
         <source>The selected series do not overlap: %s has years without any ring (%d). A saved .fh file with such a mean cannot be opened again.</source>
         <translation>Zaznaczone serie nie zachodzą na siebie: %s ma lata bez żadnego słoja (%d). Zapisanego pliku .fh z taką średnią nie da się ponownie otworzyć.</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="268" />
+        <location filename="../panel_measurements.py" line="278" />
         <source>Sapwood</source>
         <translation>Biel</translation>
     </message>
     <message>
-        <location filename="../panel_measurements.py" line="269" />
+        <location filename="../panel_measurements.py" line="279" />
         <source>Sapwood: "%s" is not a ring number between 0 and %d (the last heartwood ring, counted from the start of the series).</source>
         <translation>Biel: „%s” nie jest numerem słoja od 0 do %d (ostatni słój twardzieli, licząc od początku serii).</translation>
     </message>
@@ -904,71 +1210,183 @@ Nie ruszaj korby i jeszcze raz naciśnij Odczytaj słój.</translation>
         <translation>Ustawiono foldery zapisu</translation>
     </message>
 </context><context>
+    <name>PanelRecovery</name>
+    <message>
+        <location filename="../panel_recovery.py" line="203" />
+        <location filename="../panel_recovery.py" line="170" />
+        <location filename="../panel_recovery.py" line="26" />
+        <source>Unsaved series found</source>
+        <translation>Znaleziono niezapisane serie</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="27" />
+        <source>The program ended without saving these measurements.</source>
+        <translation>Program zakończył się bez zapisania tych pomiarów.</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="32" />
+        <source>Restore</source>
+        <translation>Przywróć</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="34" />
+        <source>Discard</source>
+        <translation>Odrzuć</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="36" />
+        <source>Decide later</source>
+        <translation>Zdecyduję później</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="58" />
+        <source>No backup copy: save more often</source>
+        <translation>Brak kopii awaryjnej: zapisuj częściej</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="99" />
+        <source>The recovery file cannot be written: %s</source>
+        <translation>Nie można zapisać pliku odzyskiwania: %s</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="162" />
+        <source>Discard the series</source>
+        <translation>Odrzucenie serii</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="163" />
+        <source>Delete these unsaved measurements for good?</source>
+        <translation>Usunąć te niezapisane pomiary na zawsze?</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="171" />
+        <source>These recovery files are damaged and could not be opened. They stay where they are:
+%s</source>
+        <translation>Te pliki odzyskiwania są uszkodzone i nie dały się otworzyć. Zostają na swoim miejscu:
+%s</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="177" />
+        <source>Sample: %s</source>
+        <translation>Próba: %s</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="182" />
+        <source>%s: rings %d</source>
+        <translation>%s: słoje %d</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="185" />
+        <source>(being measured)</source>
+        <translation>(w trakcie pomiaru)</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="187" />
+        <source>Series:</source>
+        <translation>Serie:</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="189" />
+        <source>Last change: %s</source>
+        <translation>Ostatnia zmiana: %s</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="204" />
+        <source>The series could not be restored. The file stays where it is:
+%s
+
+%s</source>
+        <translation>Nie udało się przywrócić serii. Plik zostaje na swoim miejscu:
+%s
+
+%s</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="227" />
+        <source>Sample restored</source>
+        <translation>Próba przywrócona</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="235" />
+        <source>%s restored. To go on, move the crank to the end of ring %d, select the series and press Continue</source>
+        <translation>Seria %s przywrócona. Aby mierzyć dalej, ustaw korbą koniec słoja %d, zaznacz serię i naciśnij Kontynuuj</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="249" />
+        <source>Sapwood</source>
+        <translation>Biel</translation>
+    </message>
+    <message>
+        <location filename="../panel_recovery.py" line="250" />
+        <source>The sapwood field of %s held "%s", which is not a ring of this series. Check the sapwood in the table.</source>
+        <translation>W polu bielu serii %s było "%s", a to nie jest numer słoja tej serii. Sprawdź biel w tabeli.</translation>
+    </message>
+</context><context>
     <name>PanelSample</name>
     <message>
-        <location filename="../panel_sample.py" line="85" />
+        <location filename="../panel_sample.py" line="86" />
         <source>Unsaved series</source>
         <translation>Niezapisane serie</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="86" />
+        <location filename="../panel_sample.py" line="87" />
         <source>Series not saved: %s. Save them now?</source>
         <translation>Niezapisane serie: %s. Zapisać je teraz?</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="119" />
+        <location filename="../panel_sample.py" line="123" />
         <source>New sample created, ready for measurements</source>
         <translation>Utworzono nową próbkę, można mierzyć</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="138" />
+        <location filename="../panel_sample.py" line="142" />
         <source>Value</source>
         <translation>Wartość</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="161" />
+        <location filename="../panel_sample.py" line="165" />
         <source>R - measured series, M - mean</source>
         <translation>R - zmierzona seria, M - średnia</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="162" />
+        <location filename="../panel_sample.py" line="166" />
         <source>Year of the first ring; minus means BC</source>
         <translation>Rok pierwszego słoja; minus oznacza p.n.e.</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="164" />
+        <location filename="../panel_sample.py" line="168" />
         <source>Year of the last ring</source>
         <translation>Rok ostatniego słoja</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="165" />
+        <location filename="../panel_sample.py" line="169" />
         <source>Number of rings</source>
         <translation>Liczba słojów</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="166" />
+        <location filename="../panel_sample.py" line="170" />
         <source>Number of the last heartwood ring</source>
         <translation>Numer ostatniego słoja twardzieli</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="289" />
-        <location filename="../panel_sample.py" line="274" />
-        <location filename="../panel_sample.py" line="185" />
+        <location filename="../panel_sample.py" line="321" />
+        <location filename="../panel_sample.py" line="306" />
+        <location filename="../panel_sample.py" line="222" />
         <source>Sample not saved</source>
         <translation>Nie zapisano próbki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="186" />
+        <location filename="../panel_sample.py" line="223" />
         <source>The sample has no name. Type it under Attributes, in the row KeyCode.</source>
         <translation>Próbka nie ma nazwy. Wpisz ją w Atrybutach, w wierszu KeyCode.</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="265" />
+        <location filename="../panel_sample.py" line="297" />
         <source>Replace files</source>
         <translation>Zastępowanie plików</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="266" />
+        <location filename="../panel_sample.py" line="298" />
         <source>These files exist already:
 %s
 
@@ -979,12 +1397,12 @@ Replace them?</source>
 Zastąpić je?</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="275" />
+        <location filename="../panel_sample.py" line="307" />
         <source>Cannot save to "%s" files.</source>
         <translation>Nie można zapisać do plików „%s”.</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="290" />
+        <location filename="../panel_sample.py" line="322" />
         <source>The files could not be written; the series are still here. Choose another folder or format and save again.
 
 %s</source>
@@ -993,48 +1411,53 @@ Zastąpić je?</translation>
 %s</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="304" />
-        <location filename="../panel_sample.py" line="298" />
+        <location filename="../panel_sample.py" line="347" />
+        <location filename="../panel_sample.py" line="330" />
         <source>Sample saved</source>
         <translation>Zapisano próbkę</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="305" />
+        <location filename="../panel_sample.py" line="335" />
         <source>Saved: %d means, %d samples</source>
         <translation>Zapisano. Średnie: %d, próbki: %d</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="316" />
+        <location filename="../panel_sample.py" line="341" />
+        <source>%s files cannot hold pith, waney edge, bark and unmeasured rings, which are recorded for: %s. Save as .fh too to keep them.</source>
+        <translation>Pliki %s nie mieszczą danych o rdzeniu, słoju podkorowym, korze i niezmierzonych słojach, zapisanych dla: %s. Zapisz próbę także jako .fh, żeby je zachować.</translation>
+    </message>
+    <message>
+        <location filename="../panel_sample.py" line="357" />
         <source>Open Files</source>
         <translation>Otwórz pliki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="318" />
+        <location filename="../panel_sample.py" line="359" />
         <source>Supported files</source>
         <translation>Obsługiwane pliki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="331" />
+        <location filename="../panel_sample.py" line="372" />
         <source>Nothing opened</source>
         <translation>Nic nie otwarto</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="332" />
+        <location filename="../panel_sample.py" line="373" />
         <source>You can open only 20 samples</source>
         <translation>Można otworzyć najwyżej 20 próbek</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="339" />
+        <location filename="../panel_sample.py" line="380" />
         <source>Loaded %d samples</source>
         <translation>Wczytane próbki: %d</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="342" />
+        <location filename="../panel_sample.py" line="383" />
         <source>Files not opened</source>
         <translation>Nieotwarte pliki</translation>
     </message>
     <message>
-        <location filename="../panel_sample.py" line="343" />
+        <location filename="../panel_sample.py" line="384" />
         <source>These files could not be read:
 %s</source>
         <translation>Tych plików nie udało się odczytać:
@@ -1043,105 +1466,105 @@ Zastąpić je?</translation>
 </context><context>
     <name>Results</name>
     <message>
-        <location filename="../ccres_window.py" line="149" />
+        <location filename="../ccres_window.py" line="171" />
         <source>Save Report as:</source>
         <translation>Zapisz raport jako:</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="167" />
-        <location filename="../ccres_window.py" line="161" />
+        <location filename="../ccres_window.py" line="189" />
+        <location filename="../ccres_window.py" line="183" />
         <source>Save report</source>
         <translation>Zapis raportu</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="162" />
+        <location filename="../ccres_window.py" line="184" />
         <source>The report could not be saved:
 %s</source>
         <translation>Nie udało się zapisać raportu:
 %s</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="168" />
+        <location filename="../ccres_window.py" line="190" />
         <source>Report saved!</source>
         <translation>Zapisano raport!</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="209" />
+        <location filename="../ccres_window.py" line="231" />
         <source>Set dates (%d)</source>
         <translation>Ustaw daty (%d)</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="210" />
+        <location filename="../ccres_window.py" line="232" />
         <source>Set dates</source>
         <translation>Ustaw daty</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="275" />
+        <location filename="../ccres_window.py" line="297" />
         <source>Use</source>
         <translation>Użyj</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="275" />
+        <location filename="../ccres_window.py" line="297" />
         <source>Sample</source>
         <translation>Próbka</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="276" />
+        <location filename="../ccres_window.py" line="298" />
         <source>Reference</source>
         <translation>Wzorzec</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="276" />
+        <location filename="../ccres_window.py" line="298" />
         <source>Begin</source>
         <translation>Początek</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="277" />
+        <location filename="../ccres_window.py" line="299" />
         <source>End</source>
         <translation>Koniec</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="278" />
+        <location filename="../ccres_window.py" line="300" />
         <source>Overlap</source>
         <translation>Wspólne</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="309" />
+        <location filename="../ccres_window.py" line="331" />
         <source>Series compared: %d. Positions: %d.</source>
         <translation>Porównane serie: %d. Pozycje: %d.</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="311" />
+        <location filename="../ccres_window.py" line="333" />
         <source>Nothing to compare: it takes two series of at least %d rings.</source>
         <translation>Nie ma czego porównać: potrzebne są dwie serie po co najmniej %d słojów.</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="314" />
+        <location filename="../ccres_window.py" line="336" />
         <source>Left out, shorter than %d rings: %s.</source>
         <translation>Pominięte, krótsze niż %d słojów: %s.</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="440" />
+        <location filename="../ccres_window.py" line="462" />
         <source>%s (reference)</source>
         <translation>%s (wzorzec)</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="444" />
+        <location filename="../ccres_window.py" line="466" />
         <source>Year</source>
         <translation>Rok</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="445" />
+        <location filename="../ccres_window.py" line="467" />
         <source>Ring width (1/100 mm)</source>
         <translation>Szerokość słoja (1/100 mm)</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="446" />
+        <location filename="../ccres_window.py" line="468" />
         <source>%s on %s, %d to %d</source>
         <translation>%s na %s, od %d do %d</translation>
     </message>
     <message>
-        <location filename="../ccres_window.py" line="460" />
+        <location filename="../ccres_window.py" line="484" />
         <source>%d: %s and %s mm</source>
         <translation>%d: %s i %s mm</translation>
     </message>

@@ -6,6 +6,8 @@ import math
 import struct
 import numpy as np
 
+import edges
+
 logger = logging.getLogger(__name__)
 
 
@@ -328,7 +330,13 @@ def read_fh(arg):  # noqa
 
                 if partOfSample == 1 and beginTrig == 0:
                     # read metadata to Sequence object
-                    lin = line.split('=')
+                    # only the first '=' parts the name from the value
+                    lin = line.split('=', 1)
+                    if len(lin) < 2:
+                        raise ValueError('no "=" in the header line %r'
+                                         % line)
+                    lin[0] = edges.canonical(lin[0])
+                    sample.note_header(lin[0])
                     if lin[0] == "DateEnd":
                         # sample.setDateEnd(int(lin[1]))
                         dateEnd = int(lin[1])
@@ -386,6 +394,8 @@ def read_fh(arg):  # noqa
         logger.info("renamed duplicate sample to %s", keycode)
         sample.set_meta("KeyCode", keycode)
     seq_dict[keycode] = sample
+    for seq in seq_dict.values():
+        seq.file_begin = seq.DateBegin()
 
     return seq_dict
 
@@ -975,6 +985,13 @@ class Sequence:
 
         self.forb_keys = {'measurements', 'DateEnd', 'Length'}
         self._edited = 0  # edited=1, not edited=0
+        # names of the header fields in the order of the file they came from
+        self.header_order = []
+        # header fields the user set for this series, see edges.py
+        self.user_fields = set()
+        self.edge_memory = {}
+        # DateBegin as it was in the file, None for a series not from a .fh
+        self.file_begin = None
 
     def __str__(self):
         return '\n'.join(['KeyCode: '+self.KeyCode(),
@@ -1082,6 +1099,26 @@ class Sequence:
         else:
             return("")
 
+    def bark_text(self):
+        '''What the Bark column shows: the Bark field, or the number that
+        older LDB_Measure files keep in pith_growth.'''
+        bark = self.Bark()
+        return bark if bark.strip('- ') else self.pith_growth() or bark
+
+    def set_bark_text(self, text):
+        '''Store a new text of the Bark column as Bark. It replaces an old
+        pith_growth only when that was the text shown.'''
+        if text == self.bark_text():
+            return
+        if self.pith_growth() and self.pith_growth() == self.bark_text():
+            del self.sample['pith_growth']
+        self.user_fields.add('Bark')
+        if text:
+            self.sample['Bark'] = text
+        else:
+            self.sample.pop('Bark', None)
+        self._edited = 1
+
     def set_measurement(self):
         return self.sample['measurements']
 
@@ -1092,14 +1129,34 @@ class Sequence:
         else:
             return ''
 
+    def note_header(self, header):
+        '''Remember the place of a header field in the file.'''
+        if is_sapwood_key(header):
+            header = SAPWOOD_KEY
+        if header not in self.header_order:
+            self.header_order.append(header)
+
     def export_meta_all(self):
-        # zwraca cala tablice z danymi opisowymi
-        out = ''
-        for k in self.sample.keys():
-            if k not in self.forb_keys:
-                out += k + "=" + str(self.sample[k]) + "\n"
-        out += "DateEnd=" + str(self.DateEnd()) + "\n"
-        out += "Length=" + str(self.Length()) + "\n"
+        '''The header of a .fh file: every field once, those read from a
+        file in the order they had there.'''
+        values = {k: v for k, v in self.sample.items()
+                  if k not in self.forb_keys}
+        values['DateEnd'] = self.DateEnd()
+        values['Length'] = self.Length()
+        if 'DataFormat' in values:
+            values['DataFormat'] = 'Tree'       # what write_fh writes
+        own = {k.lower(): k for k in ('KeyCode', 'DateBegin', 'DateEnd',
+                                      'Length', SAPWOOD_KEY)}
+        out, written = '', set()
+        for k in ([k for k in self.header_order if k in values]
+                  + [k for k in values if k not in self.header_order]):
+            low = k.lower()
+            # a second spelling of the same name would be a second field to
+            # programs that ignore case
+            if low in written or own.get(low, k) != k:
+                continue
+            written.add(low)
+            out += k + "=" + str(values[k]) + "\n"
         return out
 
     def measurements(self):

@@ -7,6 +7,8 @@ meaning everywhere:
     REFERENCE   what it is compared with       dark grey
     CONTEXT     anything drawn for orientation light grey
     CATEGORY    series side by side            teal, ochre, violet ...
+    AGREE       two curves move the same way   grey
+    OPPOSITE    disagreement, a problem        red
 
 Never tell two states apart by colour alone: add a letter, a position or a
 label, for greyscale prints and colour-blind readers.
@@ -22,6 +24,8 @@ from era_axis import HalfStep, no_year_zero_ticks
 SAMPLE = theme.FOCUS
 REFERENCE = "#404040"
 CONTEXT = "#b5b5b5"
+AGREE = "#8c8c8c"
+OPPOSITE = theme.CRITICAL
 CATEGORY = ("#198676", "#9c6912", "#7a569d", "#7f9d4d", "#1c5b52", "#b473b4", "#724403")
 
 RC = {
@@ -95,6 +99,20 @@ def style_year_axis(ax, label="Calendar year"):
     if label:
         ax.set_xlabel(label)
 
+def glk_strip(ax, intervals, y=0.0, height=1.0, **kwargs):
+    """Draw [(year, score), ...] around the line `y`: agreement (1) grey and
+    above it, half agreement (0.5) at half height, disagreement (0) red and
+    below. The position carries the meaning, so it survives a greyscale
+    print. `kwargs` go to broken_barh()."""
+    half = height / 2
+    for state, low, tall, color in (
+        (1, y, half, AGREE),
+        (0.5, y, half / 2, AGREE),
+        (0, y - half, half, OPPOSITE),
+    ):
+        spans = [(year - 0.43, 0.86) for year, score in intervals if score == state]
+        if spans:
+            ax.broken_barh(spans, (low, tall), facecolors=color, linewidth=0, **kwargs)
 
 
 class YearCursor:
