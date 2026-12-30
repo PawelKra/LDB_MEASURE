@@ -261,6 +261,8 @@ def read_fh(arg):  # noqa
     seq_dict = {}  # dict with ready Sequence objects
     beginTrig = 0  # trigg for avoid first line of definition
     dateEnd = 1  # date end to set in last moment
+    hasBegin = False  # header of the current sample had a DateBegin
+    hasEnd = False  # ... and a DateEnd
 
     for fn in arg:
         with open(fn, 'r') as meas_file:
@@ -277,6 +279,7 @@ def read_fh(arg):  # noqa
                     sample = Sequence()
                     sample.source = fn  # set meas_file path in metadatas
                     sw_std = False  # header had a standard SapWoodRings
+                    hasBegin = hasEnd = False
                     partOfSample = 1
                     beginTrig = 1
 
@@ -287,8 +290,9 @@ def read_fh(arg):  # noqa
                     sample.update_measurements(meas_list)
                     meas_list = []
                     # add previosu sample to dict, no duplicate in dict
-                    if sample.KeyCode() not in seq_dict.keys():
+                    if hasEnd:
                         sample.setDateEnd(dateEnd)
+                    if sample.KeyCode() not in seq_dict.keys():
                         seq_dict[sample.KeyCode()] = sample
 
                     # duplicate, or another sample with this name in dict, add
@@ -312,6 +316,7 @@ def read_fh(arg):  # noqa
                     sample = Sequence()
                     sample.source = fn  # add meas_file path to meta
                     sw_std = False
+                    hasBegin = hasEnd = False
                     beginTrig = 1
 
                 if line in dataTypeLine.keys() and partOfSample == 1:
@@ -327,6 +332,7 @@ def read_fh(arg):  # noqa
                     if lin[0] == "DateEnd":
                         # sample.setDateEnd(int(lin[1]))
                         dateEnd = int(lin[1])
+                        hasEnd = True
                     elif is_sapwood_key(lin[0]):
                         # SapWoodRings (standard) beats a legacy SapWood=
                         # left in the same header by older LDB versions
@@ -335,6 +341,7 @@ def read_fh(arg):  # noqa
                             sample.set_sapwood(lin[1])
                             sw_std = sw_std or std
                     else:
+                        hasBegin = hasBegin or lin[0] == "DateBegin"
                         sample.set_meta(str(lin[0]), str(lin[1]))
 
                 if partOfSample == 2 and beginTrig == 0:
@@ -368,7 +375,17 @@ def read_fh(arg):  # noqa
                 beginTrig = 0
 
     sample.update_measurements(meas_list)  # dopisujemy measurement
-    seq_dict[str(sample.KeyCode())] = sample
+    if hasEnd and not hasBegin:
+        sample.setDateEnd(dateEnd)
+    # the last series gets a new name too when its own is taken
+    keycode, i = str(sample.KeyCode()), 0
+    while keycode in seq_dict:
+        i += 1
+        keycode = "%s(%d)" % (sample.KeyCode(), i)
+    if i:
+        logger.info("renamed duplicate sample to %s", keycode)
+        sample.set_meta("KeyCode", keycode)
+    seq_dict[keycode] = sample
 
     return seq_dict
 
@@ -1133,7 +1150,7 @@ class Sequence:
             return
         if end == 0:
             end = 1
-        begin = end - (self.Length() - 1)
+        begin = end - max(self.Length() - 1, 0)
         if begin <= 0 < end:             # the span crosses the era boundary
             begin -= 1
         self.sample['DateBegin'] = begin
@@ -1168,8 +1185,14 @@ class Sequence:
             return False
 
         if self.DateBegin() <= int(year) <= self.DateEnd():
-            self.sample['measurements'].insert(
-                _offset_of_year(int(year), self.DateBegin()), int(val))
+            pos = _offset_of_year(int(year), self.DateBegin())
+            # a ring put between two sapwood rings is sapwood too; between
+            # the last heartwood and the first sapwood ring it is heartwood
+            sapwood = self.SapWood()
+            border = self.Length() - sapwood
+            if sapwood and (0 <= border < pos or border == 0):
+                self.set_sapwood(sapwood + 1)
+            self.sample['measurements'].insert(pos, int(val))
             return True
         return False
 
@@ -1181,8 +1204,12 @@ class Sequence:
             return False
 
         if self.DateBegin() <= int(year) <= self.DateEnd():
-            del self.sample['measurements'][
-                _offset_of_year(int(year), self.DateBegin())]
+            pos = _offset_of_year(int(year), self.DateBegin())
+            # keep the heartwood border at the same ring
+            sapwood = self.SapWood()
+            if 0 <= self.Length() - sapwood <= pos:
+                self.set_sapwood(sapwood - 1)
+            del self.sample['measurements'][pos]
             return True
         return False
 

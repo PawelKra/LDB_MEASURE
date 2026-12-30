@@ -15,15 +15,17 @@ class PanelPlaces:
         d = QFileDialog()
         b = self.setts.def_cat
         dir_m = d.getExistingDirectory(
-            self, translate('PanelPlaces', 'Choose directory:'), b, QFileDialog.Option.ShowDirsOnly
+            self, translate('PanelPlaces', 'Folder for means'), b, QFileDialog.Option.ShowDirsOnly
         )
         if dir_m in ['', None, 'None', 'NULL', '/']:
             return
         self.ui.lineEdit_cat_means.setText(dir_m)
 
         answ = QMessageBox.question(
-            self, translate('PanelPlaces', 'Set sample dir'),
-            translate('PanelPlaces', 'Create/set R catalog in Mean path?'),
+            self, translate('PanelPlaces', 'Folder for series'),
+            translate('PanelPlaces',
+                      'Save measured series in the subfolder R of this '
+                      'folder? No saves them next to the means.'),
             QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
         if answ == QMessageBox.StandardButton.Yes:
             dir_r = os.path.join(dir_m, 'R')
@@ -34,4 +36,4 @@ class PanelPlaces:
             self.ui.lineEdit_cat_samples.setText(dir_m)
 
         self.ui.statusbar.showMessage(
-            translate('PanelPlaces', 'Setup dirs for work'))
+            translate('PanelPlaces', 'Folders for saving are set'))

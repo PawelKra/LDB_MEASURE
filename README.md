@@ -91,11 +91,11 @@ On a fresh install there is no file yet and the status bar says so - open
 **Settings** and set:
 
 * **Counter type** - `wo` (WoBIT) or `pi` (AGH); see below
-* **COM** - the serial port / device path
-* **impulses / mm** - encoder resolution, used to convert steps to
+* **Serial port** - the serial port / device path
+* **Impulses per mm** - encoder resolution, used to convert steps to
   hundredths of a millimetre (e.g. `800`)
-* **Default Directory** - where Open / Save start
-* **Header Definitions** - extra metadata columns for each series (saved only
+* **Default folder** - where Open / Save start
+* **Attributes** - extra metadata columns for each series (saved only
   in the `.fh` format)
 * **Interface language** - *System default* (follows the operating system),
   English or Polski; a change applies the next time the app starts
@@ -147,11 +147,14 @@ Supported counters:
 
 ## Measuring workflow
 
-1. **New sequence** (Measurements panel) opens a session and zeroes the
-   counter. Turn the encoder one ring at a time and press **Read measure**
-   (or the space bar) to append each width. **Delete last measure** drops the
-   most recent; **clean** clears the current session.
-2. Optionally mark the first sapwood ring with **enter ring no.** (press it
+1. **New series** (Measurements panel) opens a session and zeroes the
+   counter. Turn the encoder one ring at a time and press **Read ring**
+   (or the space bar) to append each width. The measuring panel shows the
+   state, the last width, the ring number and the year in large type.
+   **Delete last ring** drops the most recent; **Erase all** clears the
+   current session after a question. If the counter does not answer, the
+   panel turns red and says what to do; the rings read so far stay.
+2. Optionally mark the first sapwood ring with **Starts here** (press it
    right after reading that ring), or type the value. The *Sapwood* field and
    the table's SapWood column show the number of the **last heartwood ring,
    counted from the start of the series** - 130 rings with 10 sapwood rings
@@ -159,13 +162,16 @@ Supported counters:
    rings added later count as sapwood. `.fh` files store the Heidelberg/TSAP
    standard `SapWoodRings=<count>` (`10` here); the old `SapWood=` key is
    still read but no longer written.
-3. **End of session** commits the series to the table and the chart.
-4. Select rows and use **Crossdate** to correlate them (against each other,
-   or a loaded reference set) or **Mean from selected** to build a mean
+3. **End series** commits the series to the table and the chart.
+4. **Crossdate all** compares every series on the list with every other
+   (load a reference set to compare against it); tick a position to give the
+   sample that date. **Mean of selected** builds a mean
    chronology (a mean of a single sample is allowed; means are saved to the
    means catalogue).
 5. Edit individual rings from the chart: right-click a curve with exactly one
-   series selected -> *Delete / Add / Modify*, plus *Undo / Redo ring edit*.
+   series selected -> *Delete ring / Insert ring before / Change width*, plus
+   *Undo / Redo ring edit*. The Up and Down keys change how far the curves are
+   raised above each other.
 6. **Save** writes the series; the format dropdown picks the on-disk format
    (`.fh` keeps metadata; `.txt` / `.avr` are one file per series).
 
@@ -284,8 +290,12 @@ separately.
 | `config.py` | `settings.txt` parser / writer |
 | `respath.py` | resource and user-config paths (source vs. frozen) |
 | `sett_window.py`, `ccres_window.py`, `ccopt_window.py`, `editWindow.py` | secondary dialogs |
-| `ui_LDB_*.py` | `pyuic6`-generated layouts (edit the `.ui` files, then regenerate) |
+| `ui_LDB_*.py` | generated layouts (edit the `.ui` files, then run `python scripts/build_ui.py`; `--check` tells whether they are current) |
 | `mplwidget.py` | the embedded matplotlib canvas |
+| `theme.py`, `plotstyle.py`, `era_axis.py` | the look: colours, style sheet and icons; chart style; a year axis without a year 0 |
+| `ikonki/theme/` | the icons (Lucide, licence alongside; `ldb-*` drawn for this program) |
+| `dialogs.py`, `crash_guard.py` | messages and questions; keeps the program running after an unexpected error |
+| `scripts/build_ui.py` | generates `ui_LDB_*.py` from the `.ui` files |
 | `packaging/` | PyInstaller spec |
 | `testy/` | test suite |
 

@@ -29,7 +29,7 @@ ICON_WIN = str(ROOT / "packaging" / "LDB_Measure.ico")
 
 # read-only assets that the app loads at run time via respath.resource_path()
 datas = [
-    (str(ROOT / "ikonki"), "ikonki"),
+    (str(ROOT / "ikonki"), "ikonki"),       # with ikonki/theme, see theme.py
     (str(ROOT / "Monospace.ttf"), "."),
     (str(ROOT / "i18n"), "i18n"),           # UI translations (.ts, see i18n.py)
 ]
@@ -46,6 +46,8 @@ hiddenimports = [
     "serial.tools.list_ports_windows",
     "minimalmodbus",
     "matplotlib.backends.backend_qtagg",
+    # draws the icons of theme.py; its style sheet loads .svg files too
+    "PyQt6.QtSvg",
 ]
 
 # numpy 2.x (numpy._core.*) and matplotlib (mpl-data, backends) are not fully
@@ -98,6 +100,9 @@ if sys.platform == "darwin":
             "CFBundleVersion": VERSION,
             "LSMinimumSystemVersion": "11.0",
             "NSHighResolutionCapable": True,
+            # the interface has a light theme only; keeps the title bar and
+            # the file dialogs light too
+            "NSRequiresAquaSystemAppearance": True,
             "LSApplicationCategoryType": "public.app-category.education",
         },
     )

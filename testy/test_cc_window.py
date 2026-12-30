@@ -4,6 +4,9 @@ import classes
 from ccres_window import Results
 from pytestqt import qtbot
 from PyQt6 import QtGui
+from PyQt6.QtCore import Qt
+
+import theme
 
 
 def test_choose_cc_job(qtbot):
@@ -73,10 +76,10 @@ def test_redraw_chart(qtbot):
     win.crossdate()
 
     win.load_result()
-    win.ui.tableWidget_results.item(8, 0).setSelected(True)
-    win.ui.tableWidget_results.cellClicked.emit(8, 0)
+    # the first position: proba_a, 114 rings, on IMG_8409.JPG in 167-280
+    win.ui.tableWidget_results.selectRow(0)
 
-    assert win.ui.widget.canvas.ax.get_xlim() == (164, 288)
+    assert win.ui.widget.canvas.ax.get_xlim() == (164, 282)
 
 
 def test_doubleclicked_change_color(qtbot):
@@ -93,12 +96,13 @@ def test_doubleclicked_change_color(qtbot):
     win.crossdate()
 
     win.load_result()
-    win.ui.tableWidget_results.cellDoubleClicked.emit(8, 0)
+    win.ui.tableWidget_results.cellDoubleClicked.emit(3, 1)
 
-    # assert win.ui.tableWidget_results.rowCount() == 25
-    clr = QtGui.QColor(255, 0, 0, 127)
+    # a tick, not only a colour
     assert win.ui.tableWidget_results.item(
-        8, 0).background().color().getRgb() == clr.getRgb()
+        3, 0).checkState() == Qt.CheckState.Checked
+    assert win.ui.tableWidget_results.item(
+        3, 1).background().color() == QtGui.QColor(theme.GOOD_TINT)
 
 
 def test_save_report(qtbot):
@@ -135,9 +139,9 @@ def test_make_changes_permanent(qtbot):
     win.crossdate()
 
     win.load_result()
-    win.ui.tableWidget_results.cellDoubleClicked.emit(8, 0)
+    win.ui.tableWidget_results.cellDoubleClicked.emit(0, 1)
 
-    sname = win.ui.tableWidget_results.item(8, 0).text().split(' ')[0]
+    sname = win.ui.tableWidget_results.item(0, 1).text()
     dbeg0 = win.stack.base['s'][sname].DateBegin()
 
     qtbot.addWidget(win)

@@ -1,19 +1,20 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
-from PyQt6.QtWidgets import QDialog, QInputDialog, QTableWidget, \
-    QTableWidgetItem, QPushButton, QVBoxLayout, QGridLayout, \
-    QSlider, QLabel, QHBoxLayout, QSizePolicy
-from PyQt6.QtCore import Qt, QSize
-from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg \
-                                                                as FigureCanvas
-from matplotlib.backends.backend_qtagg import NavigationToolbar2QT \
-                                                            as NavigationToolbar
-from matplotlib.ticker import MultipleLocator
-import matplotlib.pyplot as pyplot
 import copy
 
-from classes import is_sapwood_key
+from PyQt6.QtCore import QCoreApplication, QSize, Qt
+from PyQt6.QtWidgets import QDialog, QGridLayout, QGroupBox, QHBoxLayout, \
+    QInputDialog, QLabel, QPushButton, QSlider, QTableWidget, \
+    QTableWidgetItem, QVBoxLayout
+from matplotlib.ticker import MaxNLocator
+
+import plotstyle
+import theme
+from classes import _intlike, is_sapwood_key
+from mplwidget import MplWidget
+
+translate = QCoreApplication.translate
 
 
 class edycja_proby(QDialog):
@@ -22,18 +23,15 @@ class edycja_proby(QDialog):
         not be checked in this class is it valid, pay attention to it'''
         super(edycja_proby, self).__init__(parent)
 
-        # self.dane = globals()["daneW"][0]
-        # self.defpol = globals()["daneW"][1]
-        # globals()["daneW"] = []
         self.sample = copy.deepcopy(sample)
         self.sample._edytowany = 'E'
         self.org_sample = sample
         self.newName = self.sample.KeyCode()
 
-        self.setWindowTitle("Sample: " + self.sample.KeyCode())
-        self.resize(691, 749)
-        self.setMinimumSize(QSize(691, 749))
-        # self.setMaximumSize(QSize(691, 749))
+        self.setWindowTitle(translate('EditWindow', 'Edit series %s')
+                            % self.sample.KeyCode())
+        self.resize(1000, 720)
+        self.setMinimumSize(QSize(760, 560))
 
         # Prepare headers
         self.defpol = defpol
@@ -46,9 +44,9 @@ class edycja_proby(QDialog):
         self.p_naglowek.setObjectName("p_naglowek")
         self.p_naglowek.setColumnCount(1)
         self.p_naglowek.setRowCount(len(self.headers))
-        self.p_naglowek.setHorizontalHeaderLabels(["Value"])
+        self.p_naglowek.setHorizontalHeaderLabels(
+            [translate('EditWindow', 'Value')])
         self.p_naglowek.setVerticalHeaderLabels(self.headers)
-        self.p_naglowek.setAlternatingRowColors(True)
         self.p_naglowek.setSortingEnabled(False)
 
         self.p_dane = QTableWidget()
@@ -57,53 +55,71 @@ class edycja_proby(QDialog):
         self.p_dane.setHorizontalHeaderLabels(
             ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"])
 
-        self.dodaj = QPushButton("Add")
-        self.usun = QPushButton("Delete")
-        self.przerysuj = QPushButton("Redraw")
-        self.podziel = QPushButton("Divide")
-        self.polacz = QPushButton("Join")
-        self.anuluj = QPushButton("Cancel")
-        self.wykonaj = QPushButton("Update")
+        self.dodaj = QPushButton(translate('EditWindow', 'Insert before'))
+        self.dodaj.setObjectName('ring_add')
+        self.usun = QPushButton(translate('EditWindow', 'Delete'))
+        self.usun.setObjectName('ring_delete')
+        self.podziel = QPushButton(translate('EditWindow', 'Divide'))
+        self.podziel.setObjectName('ring_divide')
+        self.polacz = QPushButton(translate('EditWindow', 'Join'))
+        self.polacz.setObjectName('ring_join')
+        self.anuluj = QPushButton(translate('EditWindow', 'Cancel'))
+        self.wykonaj = QPushButton(translate('EditWindow', 'Apply'))
+        self.wykonaj.setObjectName('pushButton_ok')
 
-        self.vbl = QVBoxLayout()
-        self.qmc = Qt4MplCanvas(self)
-        self.ntb = NavigationToolbar(self.qmc, self)
-        self.vbl.addWidget(self.qmc)
-        self.vbl.addWidget(self.ntb)
+        self.chart = MplWidget()
+        self.qmc = self.chart.canvas
 
         self.updateHeaderTable()
         self.wpisz_pomiary()
         self.przerysuj_wykres()
 
         # ustawiamy wyglad okna
+        def card(title, *widgets):
+            box = QGroupBox(title)
+            lay = QVBoxLayout(box)
+            lay.setContentsMargins(0, 0, 0, 0)
+            for it in widgets:
+                if isinstance(it, QHBoxLayout):
+                    lay.addLayout(it)
+                else:
+                    lay.addWidget(it)
+            return box
+
+        ring_buttons = QHBoxLayout()
+        for button in (self.dodaj, self.usun, self.podziel, self.polacz):
+            ring_buttons.addWidget(button)
+        ring_buttons.addStretch(1)
         layout = QGridLayout()
-        layout.addWidget(self.p_naglowek, 0, 0)
-
-        layout1 = QGridLayout()
-        layout1.addWidget(self.p_dane, 0, 0, 1, 5)
-        layout1.addWidget(self.dodaj, 1, 0)
-        layout1.addWidget(self.usun, 1, 1)
-        layout1.addWidget(self.podziel, 1, 2)
-        layout1.addWidget(self.polacz, 1, 3)
-        layout1.addWidget(self.przerysuj, 1, 4)
-        layout1.setRowMinimumHeight(1, 25)
-        layout1.setRowStretch(0, 1)
-
-        layout.addLayout(layout1, 0, 1)
-        layout.addLayout(self.vbl, 1, 0, 1, 2)
-        layout.addWidget(self.anuluj, 2, 0)
-        layout.addWidget(self.wykonaj, 2, 1)
-        layout.setColumnMinimumWidth(0, 290)
-        layout.setColumnStretch(1, 1)
-        layout.setRowStretch(0, 1)
-        layout.setRowMinimumHeight(0, 350)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(10)
+        layout.addWidget(card(translate('EditWindow', 'Description'),
+                              self.p_naglowek), 0, 0)
+        layout.addWidget(card(translate('EditWindow',
+                                        'Ring widths (1/100 mm)'),
+                              self.p_dane, ring_buttons), 0, 1)
+        layout.addWidget(card(translate('EditWindow', 'Chart'), self.chart),
+                         1, 0, 1, 2)
+        bottom = QHBoxLayout()
+        bottom.addStretch(1)
+        bottom.addWidget(self.anuluj)
+        bottom.addWidget(self.wykonaj)
+        layout.addLayout(bottom, 2, 0, 1, 2)
+        layout.setColumnStretch(0, 2)
+        layout.setColumnStretch(1, 5)
+        layout.setRowStretch(0, 5)
+        layout.setRowStretch(1, 6)
         self.setLayout(layout)
+        self.p_naglowek.horizontalHeader().setFixedHeight(0)
+        theme.prepare(self)
+        self.p_dane.horizontalHeader().setDefaultAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.przerysuj_wykres()
 
         # Sygnaly
         self.anuluj.clicked.connect(self.schowaj)
         self.wykonaj.clicked.connect(self.wykonaj_odczytanie)
         self.dodaj.clicked.connect(self.dodaj_wartosc)
-        self.przerysuj.clicked.connect(self.przerysuj_wykres)
         self.usun.clicked.connect(self.usun_wartosc)
         self.podziel.clicked.connect(self.podziel_wartosc)
         self.polacz.clicked.connect(self.polacz_wartosc)
@@ -149,6 +165,8 @@ class edycja_proby(QDialog):
                 # value computed for the current length
                 self._sw_shown = idx if idx else '---'
                 komorka = QTableWidgetItem(self._sw_shown)
+            elif val in ('DateBegin', 'DateEnd', 'Length'):
+                komorka = QTableWidgetItem(str(getattr(self.sample, val)()))
             elif self.sample.export_meta(val):
                 komorka = QTableWidgetItem(str(self.sample.export_meta(val)))
             else:
@@ -159,6 +177,7 @@ class edycja_proby(QDialog):
                                  | Qt.ItemFlag.ItemIsEnabled)
 
             self.p_naglowek.setItem(i, 0, komorka)
+        theme.stretch_last(self.p_naglowek)
         self.p_naglowek.blockSignals(False)
 
     def wykonaj_odczytanie(self):
@@ -179,9 +198,11 @@ class edycja_proby(QDialog):
         self.chartData[1] = self.sample.measurements()
         self.chartData[0] = range(1, self.sample.Length() + 1)
 
-        self.qmc.axes.clear()
+        ax = self.qmc.ax
+        ax.clear()
         # draw sample curve
-        self.qmc.axes.plot(self.chartData[0], self.chartData[1])
+        ax.plot(self.chartData[0], self.chartData[1],
+                color=plotstyle.SAMPLE, linewidth=1.6)
 
         # draw selected years
         Xpoints = []
@@ -193,36 +214,22 @@ class edycja_proby(QDialog):
             if item is not None and item.isSelected():
                 Xpoints.append(i+1)
                 self.selected.append(i)
-                Ypoints.append(int(item.text()))
-        self.qmc.axes.plot(Xpoints, Ypoints, 'ro')
+                Ypoints.append(self.sample.measurements()[i])
+        ax.plot(Xpoints, Ypoints, 'o', color=plotstyle.REFERENCE,
+                markersize=6)
 
-        # formatting of support lines
-        self.qmc.axes.xaxis.set_major_locator(MultipleLocator(10))
-        self.qmc.axes.xaxis.set_minor_locator(MultipleLocator(2))
+        plotstyle.style_axes(ax, ygrid=True)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=12, integer=True,
+                                               steps=[1, 2, 5, 10]))
+        ax.set_xlabel(translate('EditWindow', 'Ring number'))
+        ax.set_ylabel(translate('EditWindow', 'Ring width (1/100 mm)'))
 
         # Prepare axis dimensions
-        Xmax = 40
-        if self.sample.Length() > 40:
-            Xmax = self.sample.Length() + 2
-        Ymax = max(self.sample.measurements()) + 30
-        self.qmc.axes.axis([0, Xmax, 0, Ymax])
-
-        self.qmc.axes.xaxis.grid(
-            True,
-            'minor',
-            linewidth=0.4,
-            ls='-',
-            color='0.20')
-        self.qmc.axes.xaxis.grid(
-            True,
-            'major',
-            linewidth=1,
-            ls='-',
-            color='0.80')
-        self.qmc.axes.tick_params(axis='both', which='major', labelsize=10)
-        self.qmc.axes.set_axisbelow(True)
-        # ustawienie obszaru wykresu
-        self.qmc.axes.set_position([0.03, 0.05, 0.96, 0.94])
+        Xmax = max(40, self.sample.Length() + 2)
+        Ymax = max(self.sample.measurements(), default=70) + 30
+        ax.axis([0, Xmax, 0, Ymax])
+        self.qmc.MARGINS = (58, 16, 12, 46)
+        self.qmc.fit_margins()
         self.qmc.draw()
 
     def odczytaj_dane(self, origin='copy'):
@@ -240,6 +247,8 @@ class edycja_proby(QDialog):
             ins = self.p_naglowek.item(i, 0).text()
             if head == 'SapWood':
                 sapwood = ins            # applied once the length is known
+            elif head == 'DateBegin':
+                target.setDateBegin(ins)        # keeps the year if not one
             elif head not in ['Length'] and ins not in ['---', 0]:
                 target.set_meta(
                     head,
@@ -291,8 +300,9 @@ class edycja_proby(QDialog):
                 if item is not None and item.isSelected() and kk == 0:
                     kk = 1
                     text, ok = QInputDialog.getText(
-                        self, 'Value', 'inser value: ')
-                    if ok:
+                        self, translate('EditWindow', 'Insert a ring'),
+                        translate('EditWindow', 'Width in 1/100 mm:'))
+                    if ok and text.strip().isdigit() and int(text) > 0:
                         measurements = self.sample.measurements()
                         measurements.insert((wiersz*10)+kolumna, int(text))
                         self.sample.update_measurements(measurements)
@@ -324,7 +334,6 @@ class edycja_proby(QDialog):
         self.p_dane.clear()
         self.p_dane.setRowCount(self.w)
         self.p_dane.setVerticalHeaderLabels(self.ww)
-        self.p_dane.setAlternatingRowColors(True)
         self.p_dane.setSortingEnabled(False)
 
         # Dodajemy wartosci pomiarow
@@ -337,6 +346,8 @@ class edycja_proby(QDialog):
                 j = 0
                 i += 1
             komorka = QTableWidgetItem(str(measurements[k]))
+            komorka.setTextAlignment(Qt.AlignmentFlag.AlignRight
+                                     | Qt.AlignmentFlag.AlignVCenter)
             self.p_dane.setItem(i, j, komorka)
             j += 1
             k += 1
@@ -354,8 +365,10 @@ class edycja_proby(QDialog):
         else:
             measurements = self.sample.measurements()
             pos = self.selected[0]
-            self.divideWindow = okno_podzialu(measurements[pos])
+            self.divideWindow = okno_podzialu(measurements[pos], self)
             self.divideWindow.exec()
+            if self.divideWindow.val0 is None:      # cancelled
+                return
             measurements.pop(pos)
             measurements.insert(pos, self.divideWindow.val1)
             measurements.insert(pos, self.divideWindow.val0)
@@ -379,7 +392,7 @@ class edycja_proby(QDialog):
                 newMeasurements.append(measurements[i])
             i -= 1
         if len(selectionRange) > 0:
-            newMeasurements.append(selectionRange)
+            newMeasurements.append(sum(selectionRange))
         newMeasurements.reverse()
         self.sample.update_measurements(newMeasurements)
 
@@ -395,7 +408,8 @@ class edycja_proby(QDialog):
         # shuflled
         row = self.p_naglowek.currentRow()
         self.p_naglowek.blockSignals(True)
-        if self.headers[row] in ['DateBegin', 'DateEnd']:
+        if self.headers[row] in ['DateBegin', 'DateEnd'] and _intlike(
+                self.p_naglowek.item(row, 0).text()):
             head_temp = self.headers[row]
             if head_temp == "DateBegin":
                 self.sample.setDateBegin(
@@ -415,29 +429,38 @@ class okno_podzialu(QDialog):
     def __init__(self, value=0, parent=None):
         super(okno_podzialu, self).__init__(parent)
 
+        # widths of the two new rings, None until OK is pressed
+        self.val0 = self.val1 = None
         self.aa = str(value)
-        self.setWindowTitle("Divide Ringwidth")
-        self.resize(150, 80)
+        self.setWindowTitle(translate('EditWindow', 'Divide a ring'))
+        self.setMinimumWidth(320)
 
         self.s = QSlider(Qt.Orientation.Horizontal)
         self.s.setMinimum(1)
         self.s.setMaximum(int(self.aa))
         self.wart1 = QLabel("1")
-        self.wart2 = QLabel(self.aa)
-        self.lab = QLabel("Length = " + self.aa + " [1/100mm]")
-        self.ok = QPushButton("OK")
-        self.anuluj = QPushButton("Anuluj")
+        self.wart2 = QLabel(str(int(self.aa) - 1))
+        self.lab = QLabel(translate(
+            'EditWindow', 'Width of the ring: %s (1/100 mm)') % self.aa)
+        self.ok = QPushButton(translate('EditWindow', 'OK'))
+        self.ok.setObjectName('pushButton_ok')
+        self.ok.setEnabled(int(self.aa) > 1)
+        self.anuluj = QPushButton(translate('EditWindow', 'Cancel'))
 
         layout = QGridLayout()
-        layout.addWidget(self.wart1, 0, 0)
-        layout.addWidget(self.s, 0, 1)
-        layout.addWidget(self.wart2, 0, 2)
-        layout.addWidget(self.lab, 1, 0, 1, 3)
+        layout.setContentsMargins(12, 12, 12, 12)
+        layout.setSpacing(10)
+        layout.addWidget(self.lab, 0, 0, 1, 3)
+        layout.addWidget(self.wart1, 1, 0)
+        layout.addWidget(self.s, 1, 1)
+        layout.addWidget(self.wart2, 1, 2)
         layout1 = QHBoxLayout()
-        layout1.addWidget(self.ok)
+        layout1.addStretch(1)
         layout1.addWidget(self.anuluj)
+        layout1.addWidget(self.ok)
         layout.addLayout(layout1, 2, 0, 1, 3)
         self.setLayout(layout)
+        theme.prepare(self)
 
         self.s.valueChanged.connect(self.uaktualnij)
         self.anuluj.clicked.connect(self.anulowanie)
@@ -446,6 +469,7 @@ class okno_podzialu(QDialog):
     def uaktualnij(self):
         self.wart1.setText(str(self.s.value()))
         self.wart2.setText(str(int(self.aa) - self.s.value()))
+        self.ok.setEnabled(self.s.value() < int(self.aa))
 
     def akceptuj(self):
         self.val0 = self.s.value()
@@ -454,15 +478,3 @@ class okno_podzialu(QDialog):
 
     def anulowanie(self):
         self.close()
-
-
-class Qt4MplCanvas(FigureCanvas):
-    def __init__(self, parent):
-        self.fig = pyplot.figure(dpi=100)
-        self.axes = self.fig.add_subplot(111)
-
-        FigureCanvas.__init__(self, self.fig)
-        self.setParent(parent)
-        FigureCanvas.setSizePolicy(
-            self, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        FigureCanvas.updateGeometry(self)

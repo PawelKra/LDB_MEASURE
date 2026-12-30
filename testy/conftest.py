@@ -49,6 +49,19 @@ def _isolated_user_config(tmp_path_factory):
             os.environ["LDB_MEASURE_CONFIG_DIR"] = old
 
 
+@pytest.fixture(autouse=True)
+def _close_without_asking(monkeypatch):
+    """A window that still holds unsaved series asks before it closes, and
+    pytest-qt closes every window after a test. Nobody would answer."""
+    from PyQt6.QtWidgets import QMessageBox
+    button = QMessageBox.StandardButton
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(
+        lambda parent, title, text, buttons, default=None:
+        button.Discard if button.Save in buttons else button.Yes))
+    monkeypatch.setattr(QMessageBox, "exec",
+                        lambda self, *a: QMessageBox.StandardButton.Ok)
+
+
 @pytest.fixture
 def data_dir():
     """Path to ``testy/data`` (golden JSON, multi.rwl, MIL fixtures)."""
@@ -78,6 +91,8 @@ class FakeCounter:
         self.zeroed = 0          # how many times set_zeros() was called
         self.closed = 0          # how many times zamknij() was called
         self.reads = 0           # how many times read_measurement() was called
+        self.error = None        # raised instead of the next reading
+        self.discarded = 0       # how many times discard_input() was called
 
     def feed(self, *values):
         """Queue more increments for subsequent read_measurement() calls."""
@@ -85,12 +100,21 @@ class FakeCounter:
 
     def read_measurement(self):
         self.reads += 1
+        if self.error is not None:
+            err, self.error = self.error, None
+            raise err
         self.reading = self._script.pop(0) if self._script else 0
         return self.reading
 
     def set_zeros(self):
         self.zeroed += 1
         self.readingA = self.readingB = 0
+
+    def discard_input(self):
+        self.discarded += 1
+
+    def release(self):
+        self.status = 0
 
     def zamknij(self):
         self.closed += 1
@@ -128,15 +152,25 @@ def no_modals(monkeypatch):
         open_files = []
         save_file = ""
         directory = ""
+        questions = None            # texts of the questions asked
 
     cfg = Cfg()
+    cfg.questions = []
 
     # QMessageBox - instance .exec() and the static helpers
     monkeypatch.setattr(QMessageBox, "exec",
                         lambda self, *a, **k: QMessageBox.StandardButton.Ok,
                         raising=False)
-    monkeypatch.setattr(QMessageBox, "question",
-                        staticmethod(lambda *a, **k: cfg.question_answer))
+    def _question(parent, title, text, buttons=None, default=None):
+        """Yes / No also answer the questions that offer Save / Discard."""
+        button = QMessageBox.StandardButton
+        cfg.questions.append(text)
+        if buttons is not None and button.Save in buttons:
+            return {button.Yes: button.Save, button.No: button.Discard}.get(
+                cfg.question_answer, cfg.question_answer)
+        return cfg.question_answer
+
+    monkeypatch.setattr(QMessageBox, "question", staticmethod(_question))
     for _name in ("information", "warning", "critical", "about"):
         monkeypatch.setattr(QMessageBox, _name,
                             staticmethod(
@@ -198,6 +232,7 @@ def main_window(qtbot, fake_counter, no_modals):
 
     win = LDB_Measure.LDB_Form()
     win.dev = fake_counter
+    win.update_session_state()
     qtbot.addWidget(win)
     win.show()
     qtbot.waitExposed(win)

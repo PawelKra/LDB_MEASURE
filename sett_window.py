@@ -1,15 +1,17 @@
 from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QDialog, QTableWidgetItem, QInputDialog, \
-    QFileDialog, QMessageBox
+    QFileDialog
 from ui_LDB_Settings import Ui_Dialog
+import dialogs
 import i18n
+import theme
 
 translate = QCoreApplication.translate
 
 
 class SettWindow(QDialog):
-    def __init__(self, setts):
-        super(QDialog, self).__init__()
+    def __init__(self, setts, parent=None):
+        super().__init__(parent)
 
         self.overwritten = False
         self.ui = Ui_Dialog()
@@ -22,8 +24,12 @@ class SettWindow(QDialog):
         self.ui.lineEdit_imp.setText(str(self.setts.impulses))
         if self.setts.dev == 'wo':
             self.ui.comboBox_device.setCurrentIndex(0)
-        else:
+        elif self.setts.dev == 'pi':
             self.ui.comboBox_device.setCurrentIndex(1)
+        else:                           # not chosen yet
+            self.ui.comboBox_device.setPlaceholderText(
+                translate('SettWindow', 'Choose the counter'))
+            self.ui.comboBox_device.setCurrentIndex(-1)
 
         # language: 'auto' first, then every shipped language by its own name
         cb = self.ui.comboBox_lang
@@ -45,6 +51,10 @@ class SettWindow(QDialog):
         self.ui.g_lastDefPol.clicked.connect(self.move_to_bottom)
         self.ui.g_firstDefPol.clicked.connect(self.move_to_top)
 
+        theme.prepare(self)
+        theme.muted(self.ui.label_lang)
+        theme.muted(self.ui.label_hdr)
+
     def update_tw_header(self):
         # syncs tw_headers with setts.def_headers
         self.ui.tableWidget_headers.blockSignals(True)
@@ -53,7 +63,9 @@ class SettWindow(QDialog):
         self.ui.tableWidget_headers.setHorizontalHeaderLabels(
             [translate('SettWindow', 'Attribute')])
         self.ui.tableWidget_headers.setRowCount(len(self.setts.headers)-2)
-        self.ui.tableWidget_headers.setAlternatingRowColors(True)
+        self.ui.tableWidget_headers.horizontalHeader().setStretchLastSection(
+            True)
+        self.ui.tableWidget_headers.verticalHeader().hide()
 
         for i, it in enumerate(self.setts.headers[2:]):
             twi = QTableWidgetItem(it)
@@ -147,9 +159,19 @@ class SettWindow(QDialog):
         self.ui.tableWidget_headers.blockSignals(False)
 
     def write_changes(self, trun=False):
-        self.setts.dev = self.ui.comboBox_device.currentText()[:2]
-        self.setts.port = str(self.ui.lineEdit_com.text())
-        self.setts.impulses = int(self.ui.lineEdit_imp.text())
+        impulses = self.ui.lineEdit_imp.text().strip()
+        if not impulses.isdigit() or int(impulses) == 0:
+            dialogs.warn(
+                self, translate('SettWindow', 'Impulses per mm'),
+                translate('SettWindow',
+                          'Impulses per mm: "%s" is not a whole number '
+                          'greater than zero.') % impulses)
+            self.ui.lineEdit_imp.setFocus()
+            return
+        if self.ui.comboBox_device.currentIndex() >= 0:
+            self.setts.dev = self.ui.comboBox_device.currentText()[:2]
+        self.setts.port = self.ui.lineEdit_com.text().strip()
+        self.setts.impulses = int(impulses)
         self.setts.def_cat = str(self.ui.g_sample_lineEdit.text())
         old_lang = self.setts.lang
         self.setts.lang = self.ui.comboBox_lang.currentData()
@@ -167,12 +189,11 @@ class SettWindow(QDialog):
 
             self.overwritten = True
             if self.setts.lang != old_lang:
-                msgBox = QMessageBox()
-                msgBox.setText(translate(
-                    'SettWindow',
-                    'The new language will be used after LDB_Measure is '
-                    'restarted.'))
-                msgBox.exec()
+                dialogs.message(
+                    self, translate('SettWindow', 'Interface language'),
+                    translate('SettWindow',
+                              'The new language will be used after '
+                              'LDB_Measure is restarted.'))
         self.close()
 
     def choose_dir(self):

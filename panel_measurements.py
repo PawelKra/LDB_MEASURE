@@ -1,10 +1,12 @@
 import logging
 
-from PyQt6.QtWidgets import QTableWidgetItem, QMessageBox
+from PyQt6.QtWidgets import QTableWidgetItem
 from PyQt6.QtCore import Qt, QCoreApplication
 from user_decorators import UserDecorators
 from ccres_window import Results
 import classes
+import dialogs
+import theme
 
 logger = logging.getLogger(__name__)
 
@@ -26,35 +28,33 @@ class PanelMeasurements:
 
         self.opened = seq  # set current seq to update mesures later
         self.saved = False
+        self.start_session()
 
     @UserDecorators.should_be_closed
     @UserDecorators.select_measure_button
     def continue_sequence(self):
         '''setup currently selected sequence to continue measures
         '''
-        # check if we have attached any device on port
-        if not self.setup_device():
-            return
-
         selected, rows = self.selected_twmeas_rows()
         if selected != 1:
-            msgBox = QMessageBox()
-            msgBox.setText(translate(
-                'PanelMeasurements',
-                'For continue, there should be selected '
-                'one sample from measurement panel!'))
-            msgBox.exec()
+            dialogs.message(
+                self, translate('PanelMeasurements', 'Continue a series'),
+                translate('PanelMeasurements',
+                          'Select one sample in the Measurements table first.'))
             return
 
         # get object with selected sequence
         name = self.ui.tableWidget_meas.item(rows[0], 0).text()
         seq = self.stack.get('s', name)
         if seq is None:
-            msgBox = QMessageBox()
-            msgBox.setText(translate(
-                'PanelMeasurements',
-                'Sequence "%s" is not in the database.') % name)
-            msgBox.exec()
+            dialogs.warn(
+                self, translate('PanelMeasurements', 'Continue a series'),
+                translate('PanelMeasurements',
+                          'Sequence "%s" is not in the database.') % name)
+            return
+
+        # check if we have attached any device on port
+        if not self.setup_device():
             return
 
         self.opened = seq  # set current seq to update measures later
@@ -63,6 +63,7 @@ class PanelMeasurements:
         # sapwood to the series start (rings added now are sapwood)
         self.ui.lineEdit_sapwood.setText(seq.sapwood_index_text())
         self.saved = False
+        self.start_session()
 
     @UserDecorators.should_be_closed
     def delete_sequences(self):
@@ -70,6 +71,15 @@ class PanelMeasurements:
         it cant be undone
         '''
         selected, rows = self.selected_twmeas_rows()
+        if not rows:
+            return
+        if not dialogs.confirm(
+                self, translate('PanelMeasurements', 'Delete series'),
+                translate('PanelMeasurements',
+                          'Delete %s from this sample? This cannot be undone. '
+                          'Files already saved stay on the disk.')
+                % ', '.join(self.order[i] for i in rows)):
+            return
         rows.reverse()  # reverse rows to delete from backward
 
         self.ui.tableWidget_meas.blockSignals(True)
@@ -78,7 +88,9 @@ class PanelMeasurements:
             if self.stack.del_seq('s', [name]):
                 self.ui.tableWidget_meas.removeRow(i)
                 self.order.remove(name)
+                self.forget_edits(name)
         self.ui.tableWidget_meas.blockSignals(False)
+        self.mark_unsaved()
         self.redraw_chart()
 
     @UserDecorators.should_be_closed
@@ -88,18 +100,20 @@ class PanelMeasurements:
         '''
 
         try:
-            corw = Results(self.stack)
+            corw = Results(self.stack, self)
             corw.choose_cc_job(allcc=True)
             corw.crossdate()
             corw.load_result()
             corw.exec()
+            if corw.changed:
+                self.mark_unsaved()
             self.sync_db_to_twmeas()
         except (KeyError, ValueError) as err:
             logger.exception("crossdating failed")
-            msgBox = QMessageBox()
-            msgBox.setText(translate(
-                'PanelMeasurements', 'Crossdating could not run: %s') % err)
-            msgBox.exec()
+            dialogs.warn(
+                self, translate('PanelMeasurements', 'Crossdating'),
+                translate('PanelMeasurements', 'Crossdating could not run: %s')
+                % err)
 
     @UserDecorators.should_be_closed
     def create_mean(self):
@@ -110,10 +124,10 @@ class PanelMeasurements:
         # a mean of a single sample is allowed on purpose: it is saved to
         # the means catalogue, apart from the samples
         if selected < 1:
-            msgBox = QMessageBox()
-            msgBox.setText(translate(
-                'PanelMeasurements', 'Select at least one sample to average.'))
-            msgBox.exec()
+            dialogs.message(
+                self, translate('PanelMeasurements', 'Mean'),
+                translate('PanelMeasurements',
+                          'Select at least one sample to average.'))
             return
         names = [self.ui.tableWidget_meas.item(i, 0).text() for i in rows]
         mean = self.stack.calculate_mean('s', names)
@@ -122,6 +136,15 @@ class PanelMeasurements:
         self.stack.add_seq('s', {1: mean})
 
         self.add_meas_to_tWMeas(mean)
+        gaps = sum(1 for width in mean.measurements() if width == 0.01)
+        if gaps:
+            dialogs.warn(
+                self, translate('PanelMeasurements', 'Mean with a gap'),
+                translate('PanelMeasurements',
+                          'The selected series do not overlap: %s has years '
+                          'without any ring (%d). A saved .fh file with such '
+                          'a mean cannot be opened again.')
+                % (mean.KeyCode(), gaps))
 
     def nextR(self):
         '''return next int to add to R sample
@@ -148,8 +171,9 @@ class PanelMeasurements:
         mseq - Sequence object
         '''
         # if this is readed Sequence, set new name to it
-        # and add it to all structures
-        if mseq.KeyCode() not in self.order:
+        # and add it to all structures; its own KeyCode may be the same as a
+        # name already on the list, so compare the objects
+        if self.stack.get('s', mseq.KeyCode()) is not mseq:
             mseq.set_meta('LabNotes', mseq.KeyCode())
             mseq.set_meta('KeyCode', 'R'+self.nextR())
             self.order.append(mseq.KeyCode())
@@ -171,15 +195,30 @@ class PanelMeasurements:
             str(mseq.export_meta('LabNotes')),
         ]
         for j, val in enumerate(cols):
-            cell = QTableWidgetItem(val if val != 'Unknown' else '')
-            if j in [0, 3]:
-                cell.setFlags(Qt.ItemFlag.ItemIsEditable
-                              | Qt.ItemFlag.ItemIsSelectable)
-            tw.setItem(row, j, cell)
+            tw.setItem(row, j, self.meas_cell(j, val if val != 'Unknown'
+                                              else ''))
         tw.blockSignals(False)
         tw.resizeColumnsToContents()
+        theme.stretch_last(tw)
         self.redraw_chart()
         self.saved = False
+
+    @staticmethod
+    def cell_alignment(col):
+        '''Numbers to the right, text to the left.'''
+        return (Qt.AlignmentFlag.AlignVCenter
+                | (Qt.AlignmentFlag.AlignRight if 1 <= col <= 4
+                   else Qt.AlignmentFlag.AlignLeft))
+
+    def meas_cell(self, col, text):
+        '''A cell of tableWidget_meas; the name and the length are not for
+        editing.'''
+        cell = QTableWidgetItem(text)
+        cell.setTextAlignment(self.cell_alignment(col))
+        if col in (0, 3):
+            cell.setFlags(Qt.ItemFlag.ItemIsEnabled
+                          | Qt.ItemFlag.ItemIsSelectable)
+        return cell
 
     def selected_twmeas_rows(self):
         '''Returns int of all selected rows in tableWidget_meas, and
@@ -203,54 +242,45 @@ class PanelMeasurements:
         # check if dateb or datee is valid, put it in database or write proper
         # one from db
         twi = False
-        if col == 1:
-            txt = self.ui.tableWidget_meas.item(row, col).text()
-            if txt.isdigit():
-                self.stack.base['s'][self.order[row]].setDateBegin(int(txt))
-                self.sync_db_to_twmeas([
-                    self.stack.base['s'][self.order[row]].KeyCode()
-                ])
+        seq = self.stack.base['s'][self.order[row]]
+        txt = self.ui.tableWidget_meas.item(row, col).text()
+        if col in (1, 2):
+            if classes._intlike(txt):        # a minus is a year BC
+                if col == 1:
+                    seq.setDateBegin(int(txt))
+                else:
+                    seq.setDateEnd(int(txt))
+                self.sync_db_to_twmeas([self.order[row]])
             else:
-                twi = QTableWidgetItem(
-                    str(self.stack.base['s'][self.order[row]].DateBegin()))
-
-        if col == 2:
-            txt = self.ui.tableWidget_meas.item(row, col).text()
-            if txt.isdigit():
-                self.stack.base['s'][self.order[row]].setDateEnd(int(txt))
-                self.sync_db_to_twmeas([
-                    self.stack.base['s'][self.order[row]].KeyCode()
-                ])
-            else:
-                twi = QTableWidgetItem(
-                    str(self.stack.base['s'][self.order[row]].DateEnd())
-                )
+                twi = str(seq.DateBegin() if col == 1 else seq.DateEnd())
 
         if col == 4:
             # shown / edited as the last heartwood ring number, stored as a
             # sapwood ring count
-            seq = self.stack.base['s'][self.order[row]]
-            txt = self.ui.tableWidget_meas.item(row, col).text()
             try:
                 seq.set_sapwood_index(txt)
+                if seq is self.opened:
+                    # end_sequence stores what the measuring panel shows
+                    self.ui.lineEdit_sapwood.setText(seq.sapwood_index_text())
                 self.redraw_chart()          # bold sapwood trace moved
             except ValueError:
-                msgBox = QMessageBox()
-                msgBox.setText(translate(
-                    'PanelMeasurements',
-                    'Sapwood: "%s" is not a ring number between 0 and %d '
-                    '(the last heartwood ring, counted from the start of '
-                    'the series).') % (txt, seq.Length()))
-                msgBox.exec()
+                dialogs.warn(
+                    self, translate('PanelMeasurements', 'Sapwood'),
+                    translate(
+                        'PanelMeasurements',
+                        'Sapwood: "%s" is not a ring number between 0 and %d '
+                        '(the last heartwood ring, counted from the start of '
+                        'the series).') % (txt, seq.Length()))
             # normalised value (or the old one back after bad input)
-            twi = QTableWidgetItem(seq.sapwood_index_text())
+            twi = seq.sapwood_index_text()
         if col == 5:
-            txt = self.ui.tableWidget_meas.item(row, col).text()
-            self.stack.base['s'][self.order[row]].set_meta('Bark', txt)
+            seq.set_meta('Bark', txt)
+        self.mark_unsaved()
 
         if twi is not False:
             self.ui.tableWidget_meas.blockSignals(True)
-            self.ui.tableWidget_meas.setItem(row, col, twi)
+            self.ui.tableWidget_meas.setItem(row, col,
+                                             self.meas_cell(col, twi))
             self.ui.tableWidget_meas.blockSignals(False)
         else:
             self.redraw_chart()
@@ -264,17 +294,12 @@ class PanelMeasurements:
         st = self.stack.base['s']
         if len(rows) == 0:
             rows = self.order
-        for i, smp in enumerate(rows):
-            twi = QTableWidgetItem(str(st[smp].DateBegin()))
-            self.ui.tableWidget_meas.setItem(self.order.index(smp), 1, twi)
-            twi = QTableWidgetItem(str(st[smp].DateEnd()))
-            self.ui.tableWidget_meas.setItem(self.order.index(smp), 2, twi)
-            twi = QTableWidgetItem(str(st[smp].Length()))
-            twi.setFlags(Qt.ItemFlag.ItemIsEditable
-                         | Qt.ItemFlag.ItemIsSelectable)
-            self.ui.tableWidget_meas.setItem(self.order.index(smp), 3, twi)
-            twi = QTableWidgetItem(st[smp].sapwood_index_text())
-            self.ui.tableWidget_meas.setItem(self.order.index(smp), 4, twi)
+        for smp in rows:
+            for col, val in ((1, st[smp].DateBegin()), (2, st[smp].DateEnd()),
+                             (3, st[smp].Length()),
+                             (4, st[smp].sapwood_index_text())):
+                self.ui.tableWidget_meas.setItem(
+                    self.order.index(smp), col, self.meas_cell(col, str(val)))
 
         self.ui.tableWidget_meas.blockSignals(False)
         self.redraw_chart()
@@ -282,26 +307,25 @@ class PanelMeasurements:
     def keyPressEvent(self, e):
         key = e.key()
 
-        if key == Qt.Key.Key_Space:
+        # a held key must not cut a ring into pieces while the crank turns
+        if key == Qt.Key.Key_Space and not e.isAutoRepeat():
             self.read_measure()
 
-        if key == Qt.Key.Key_F3:
+        if key in (Qt.Key.Key_F3, Qt.Key.Key_F4):
+            step = -1 if key == Qt.Key.Key_F3 else 1
             sel, rows = self.selected_twmeas_rows()
             for row in rows:
                 seq = self.stack.base['s'][self.order[row]]
-                seq.setDateBegin(classes.shift_year(seq.DateBegin(), -1))
-            self.sync_db_to_twmeas()
-
-        if key == Qt.Key.Key_F4:
-            sel, rows = self.selected_twmeas_rows()
-            for row in rows:
-                seq = self.stack.base['s'][self.order[row]]
-                seq.setDateBegin(classes.shift_year(seq.DateBegin(), 1))
+                seq.setDateBegin(classes.shift_year(seq.DateBegin(), step))
+            if rows:
+                self.mark_unsaved()
             self.sync_db_to_twmeas()
 
         if key == Qt.Key.Key_Up:
             self.offset += 1
+            self.redraw_chart()
 
         if key == Qt.Key.Key_Down:
             if self.offset > 0:
                 self.offset -= 1
+                self.redraw_chart()

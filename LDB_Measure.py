@@ -1,7 +1,7 @@
 import logging
 import os
 import sys
-from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtCore import QCoreApplication, QEvent, Qt
 from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QMainWindow, QApplication
 
@@ -18,7 +18,10 @@ from panel_measurements import PanelMeasurements
 from panel_device import PanelDevice
 from panel_chart import PanelChart
 from sett_window import SettWindow
+import crash_guard
+import dialogs
 import i18n
+import theme
 
 translate = QCoreApplication.translate
 
@@ -97,8 +100,21 @@ class LDB_Form(QMainWindow,
         self.ui.tableWidget_meas.cellChanged.connect(self.sync_twmeas_to_db)
         self.ui.widget.canvas.mpl_connect(
                                         'button_press_event', self.mouseClick)
-        self.ui.widget.canvas.mpl_connect(
-            'motion_notify_event', self.onMouseMove)
+        self.ui.tableWidget_attr.cellChanged.connect(self.mark_unsaved)
+        self.ui.lineEdit_sapwood.returnPressed.connect(
+            self.ui.pushButton_read_measure.setFocus)
+        for widget in (self.ui.pushButton_read_measure,
+                       self.ui.tableWidget_meas, self.ui.tableWidget_attr,
+                       self.ui.lineEdit_sapwood):
+            widget.installEventFilter(self)
+
+        theme.prepare(self)
+        theme.muted(self.ui.label_unit)
+        # the rows are named R1, M1, ...; the names of the attributes are
+        self.ui.tableWidget_meas.verticalHeader().hide()
+        # not hide(): a hidden header does not stretch its column
+        self.ui.tableWidget_attr.horizontalHeader().setFixedHeight(0)
+        self.ui.textEdit_meas.setFont(theme.tabular(theme.base_font()))
 
         # initialize all structures and set program ready to go
         self.new_sample()
@@ -112,13 +128,40 @@ class LDB_Form(QMainWindow,
                 'No settings found - open Settings to set the counter '
                 'port / device type'))
 
-    def clear_forms(self):
-        '''Clear all forms in MainWindows and sets all for new sample
-        '''
-
     # PanelMeasurements.keyPressEvent sits after QWidget in the MRO, so it never
     # runs on its own; bind it here so the F3/F4/Space/arrow shortcuts work.
     keyPressEvent = PanelMeasurements.keyPressEvent
+
+    def eventFilter(self, obj, event):
+        '''Keep the keys of a measuring session working when the focus sits
+        in a table, in the sapwood field or on the read button: there Space
+        would open a cell editor or type a space, and the ring would be
+        added to the next one.'''
+        if event.type() != QEvent.Type.KeyPress or not self.opened:
+            return super().eventFilter(obj, event)
+        read_button = obj is self.ui.pushButton_read_measure
+        if event.key() == Qt.Key.Key_Space and not read_button:
+            if not event.isAutoRepeat():
+                self.read_measure()
+            return True
+        if event.key() in (Qt.Key.Key_Up, Qt.Key.Key_Down) and read_button:
+            self.keyPressEvent(event)
+            return True
+        return super().eventFilter(obj, event)
+
+    def closeEvent(self, event):
+        if self.opened:
+            dialogs.warn(
+                self, translate('LDB_Form', 'Series not finished'),
+                translate('LDB_Form',
+                          'The series %s is still being measured. Press End '
+                          'series first, then close the program.')
+                % self.opened.KeyCode())
+            event.ignore()
+        elif self.may_drop_sample():
+            event.accept()
+        else:
+            event.ignore()
 
     @UserDecorators.should_be_closed
     def show_settings(self):
@@ -128,15 +171,26 @@ class LDB_Form(QMainWindow,
         in this file. Attributes can be saved only in fh file, other formats
         dont support metadata
         '''
-        settwnd = SettWindow(self.setts)
+        old = (self.setts.dev, self.setts.port)
+        old_cat, old_headers = self.setts.def_cat, list(self.setts.headers)
+        settwnd = SettWindow(self.setts, self)
         settwnd.exec()
-        # set new defaults if user made chages
-        if settwnd.overwritten:
+        if not settwnd.overwritten:
+            return
+        # the series on the list stay; only what changed is taken over
+        if self.setts.def_cat != old_cat:
             self.ui.lineEdit_cat_means.setText(self.setts.def_cat)
             self.ui.lineEdit_cat_samples.setText(self.setts.def_cat)
-            self.new_sample()
-            self.ui.statusbar.showMessage(
-                translate('LDB_Form', 'New settings deployed!'))
+        if self.setts.headers != old_headers:
+            self.reset_tW_attr(keep=self.attributes(old_headers))
+        if (self.setts.dev, self.setts.port) != old or self.dev.status == 0:
+            self.connect_counter()
+        self.ui.statusbar.showMessage(
+            translate('LDB_Form', 'New settings applied. The counter port is '
+                                  'open.')
+            if self.dev.status else
+            translate('LDB_Form', 'New settings applied. The counter port '
+                                  'could not be opened.'))
 
 
 if __name__ == "__main__":
@@ -153,6 +207,7 @@ if __name__ == "__main__":
     app.setOrganizationName('LDB')
     app.setApplicationName('LDB_Measure')
     app.setWindowIcon(QIcon(resource_path('ikonki/app.png')))
+    theme.apply(app)
     # before any window exists: widgets take their texts when built
     i18n.install(app, ReadConfig(user_config_file()).lang)
 
@@ -163,6 +218,7 @@ if __name__ == "__main__":
         from PyQt6.QtGui import QFontDatabase
         QFontDatabase.addApplicationFont(font_file)
 
+    crash_guard.install()
     form = LDB_Form()
     form.show()
     app.exec()

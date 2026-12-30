@@ -3,7 +3,7 @@ running app, but ported to PyQt6 and to the current ``classes.Sequence`` API,
 so it builds and its editing operations work.
 """
 import pytest
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QTableWidgetItem
 
 import classes
 
@@ -61,15 +61,13 @@ def test_okno_podzialu_accept_records_both_halves(qtbot):
     assert dlg.isHidden()
 
 
-def test_qt4mplcanvas_builds_with_axes(qtbot):
-    from editWindow import Qt4MplCanvas
+def test_mplcanvas_builds_with_axes(qtbot):
+    from mplwidget import MplCanvas
 
-    parent = QWidget()
-    qtbot.addWidget(parent)
-    canvas = Qt4MplCanvas(parent)
+    canvas = MplCanvas()
+    qtbot.addWidget(canvas)
 
-    assert canvas.axes is not None
-    canvas.axes.plot([0, 1, 2], [2, 0, 1])
+    canvas.ax.plot([0, 1, 2], [2, 0, 1])
     canvas.draw()
 
 
@@ -79,7 +77,7 @@ def test_edycja_proby_builds_over_a_modern_sequence(editor):
                                             16, 17, 18, 19, 20, 21]
     # 12 rings -> a 2-row 10-column grid
     assert editor.p_dane.rowCount() == 2
-    assert len(editor.qmc.axes.lines) >= 1        # the sample curve is drawn
+    assert len(editor.qmc.ax.lines) >= 1        # the sample curve is drawn
 
 
 def test_editor_header_table_shows_metadata(editor):
@@ -169,3 +167,50 @@ def test_inserting_a_ring_keeps_the_sapwood_count(qtbot, no_modals):
     dlg.wpisz_pomiary()
     dlg.przerysuj_wykres()
     assert (dlg.sample.Length(), dlg.sample.SapWood()) == (13, 4)
+
+
+def test_editor_join_keeps_the_first_ring(editor):
+    editor.selected = [0, 1]
+
+    editor.polacz.click()
+
+    assert editor.sample.measurements()[:2] == [21, 12]        # 10 + 11
+    assert editor.sample.Length() == 11
+
+
+def test_editor_divide_can_be_cancelled(editor):
+    before = list(editor.sample.measurements())
+    editor.p_dane.item(0, 1).setSelected(True)
+
+    editor.podziel.click()                 # the stubbed dialog is never OK
+
+    assert editor.sample.measurements() == before
+
+
+def test_editor_add_ignores_text(editor, no_modals):
+    before = list(editor.sample.measurements())
+    no_modals.text_value = 'abc'
+    editor.p_dane.item(0, 0).setSelected(True)
+
+    editor.dodaj.click()
+
+    assert editor.sample.measurements() == before
+
+
+def test_editor_survives_deleting_every_ring(editor):
+    editor.p_dane.selectAll()
+
+    editor.usun.click()
+
+    assert editor.sample.measurements() == []
+
+
+def test_editor_shows_derived_dates_and_ignores_a_bad_one(editor):
+    row = editor.headers.index('DateEnd')
+    assert editor.p_naglowek.item(row, 0).text() == '111'
+
+    editor.p_naglowek.setCurrentCell(row, 0)
+    editor.p_naglowek.setItem(row, 0, QTableWidgetItem('abc'))
+
+    assert editor.sample.DateEnd() == 111
+    assert editor.p_naglowek.item(row, 0).text() == '111'

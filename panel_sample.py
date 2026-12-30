@@ -1,16 +1,96 @@
+import logging
 import os
+import struct
+import tempfile
+
 from user_decorators import UserDecorators
 from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QTableWidgetItem, QWidget, QFileDialog, \
     QMessageBox, QTableWidget
 
 import classes
+import dialogs
+import theme
 from dendro import io as dio
+
+logger = logging.getLogger(__name__)
 
 translate = QCoreApplication.translate
 
 
+def write_files(jobs):
+    '''Write [(path, {name: Sequence}), ...]. Everything goes to temporary
+    files first and replaces the old ones only when all are complete, so a
+    failure (full disk, unknown character) never damages an older file.'''
+    ready = []
+    try:
+        for path, seqs in jobs:
+            path = os.path.realpath(path)       # write through a link
+            fd, tmp = tempfile.mkstemp(suffix=os.path.splitext(path)[1],
+                                       prefix='.ldb-',
+                                       dir=os.path.dirname(path) or '.')
+            os.close(fd)
+            ready.append((tmp, path))
+            dio.write(tmp, seqs)
+        umask = os.umask(0)
+        os.umask(umask)
+        for tmp, path in ready:
+            # mkstemp makes files only the owner can read
+            os.chmod(tmp, os.stat(path).st_mode & 0o777
+                     if os.path.exists(path) else 0o666 & ~umask)
+            os.replace(tmp, path)
+    finally:
+        for tmp, _ in ready:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+
+
+def read_files(paths):
+    '''Read sample files; unknown extensions are skipped.
+    Returns ([Sequence, ...], ["name: reason", ...]) - a damaged file does not
+    stop the others.'''
+    seqs, errors, fh_files = [], [], []
+    for path in paths:
+        fmt = dio.format_for(os.path.splitext(path)[1])
+        if fmt is None or fmt.reader is None:
+            continue
+        try:
+            read = dio.read(path)
+        except Exception as err:
+            logger.exception("cannot read %s", path)
+            errors.append('%s: %s' % (os.path.basename(path), err))
+            continue
+        if os.path.splitext(path)[1].lower() == '.fh':
+            fh_files.append(path)       # read together: repeated names
+        else:
+            seqs += read.values()
+    if fh_files:
+        seqs += classes.read_fh(fh_files).values()
+    return seqs, errors
+
+
 class PanelSample:
+    def mark_unsaved(self, *args):
+        '''Something that Save writes has changed. A sample without series
+        has nothing to lose, so it never asks to be saved.'''
+        self.saved = not self.order
+
+    def may_drop_sample(self):
+        '''True when the current sample is saved, or the user has just saved
+        it or agreed to lose it.'''
+        if self.saved:
+            return True
+        button = QMessageBox.StandardButton
+        ret = QMessageBox.question(
+            self, translate('PanelSample', 'Unsaved series'),
+            translate('PanelSample',
+                      'Series not saved: %s. Save them now?')
+            % ', '.join(self.order),
+            button.Save | button.Discard | button.Cancel, button.Save)
+        if ret == button.Save:
+            return bool(self.save_sample())
+        return ret == button.Discard
+
     @UserDecorators.should_be_closed
     def new_sample(self):
         '''Clearing all data and sets program to process new sample.
@@ -18,16 +98,8 @@ class PanelSample:
         unsaved
         data.
         '''
-        if not self.saved:
-            ret = QMessageBox.question(
-                self, translate('PanelSample', 'Write sample'),
-                translate('PanelSample', 'Save current measures?'),
-                QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
-            )
-            if ret == QMessageBox.StandardButton.Yes:
-                ok = self.save_sample()
-                if not ok:
-                    return
+        if not self.may_drop_sample():
+            return
 
         self.reset_tW_attr()
         self.reset_tW_meas()
@@ -43,20 +115,28 @@ class PanelSample:
 
         QWidget.setFocus(self.ui.pushButton_new_sequence)
         self.redraw_chart()
+        self.update_session_state()
         self.ui.statusbar.showMessage(translate(
             'PanelSample', 'New sample created, ready for measurements'))
 
-    def reset_tW_attr(self):
+    def attributes(self, headers):
+        '''{name: text} of the attribute table.'''
+        tw = self.ui.tableWidget_attr
+        return {key: tw.item(i, 0).text() for i, key in enumerate(headers)
+                if tw.item(i, 0) is not None}
+
+    def reset_tW_attr(self, keep={}):
         '''resets tableWidget_attr to default values of header from sett class
         readed from settings file
+        keep - {name: text} of values to put back
         '''
+        self.ui.tableWidget_attr.blockSignals(True)
         self.ui.tableWidget_attr.clear()
         self.ui.tableWidget_attr.setColumnCount(1)
         self.ui.tableWidget_attr.setRowCount(len(self.setts.headers))
         self.ui.tableWidget_attr.setHorizontalHeaderLabels(
             [translate('PanelSample', 'Value')])
         self.ui.tableWidget_attr.setVerticalHeaderLabels(self.setts.headers)
-        self.ui.tableWidget_attr.setAlternatingRowColors(True)
         self.ui.tableWidget_attr.setSortingEnabled(False)
 
         for i, key in enumerate(self.setts.headers):
@@ -66,8 +146,10 @@ class PanelSample:
                 t1 = '---'
             else:
                 t1 = ''
-            cell = QTableWidgetItem(t1)
+            cell = QTableWidgetItem(keep.get(key, t1))
             self.ui.tableWidget_attr.setItem(i, 0, cell)
+        theme.stretch_last(self.ui.tableWidget_attr)
+        self.ui.tableWidget_attr.blockSignals(False)
 
     def reset_tW_meas(self):
         sd = self.ui.tableWidget_meas
@@ -75,9 +157,21 @@ class PanelSample:
         sd.setColumnCount(8)
         sd.setRowCount(0)
         sd.setHorizontalHeaderLabels(self.setts.def_sample_headers)
-        sd.setAlternatingRowColors(True)
+        for col, hint in enumerate((
+                translate('PanelSample', 'R - measured series, M - mean'),
+                translate('PanelSample', 'Year of the first ring; minus '
+                                         'means BC'),
+                translate('PanelSample', 'Year of the last ring'),
+                translate('PanelSample', 'Number of rings'),
+                translate('PanelSample', 'Number of the last heartwood ring')
+                )):
+            sd.horizontalHeaderItem(col).setToolTip(hint)
+        for col in range(sd.columnCount()):
+            sd.horizontalHeaderItem(col).setTextAlignment(
+                self.cell_alignment(col))
         sd.setSortingEnabled(False)
         sd.resizeColumnsToContents()
+        theme.stretch_last(sd)
         sd.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         sd.blockSignals(False)
 
@@ -86,11 +180,12 @@ class PanelSample:
         '''Saves current sequences and means with attributes to adequate
         catalogs
         '''
-        if str(self.ui.tableWidget_attr.item(0, 0).text()) == '---':
-            msgBox = QMessageBox()
-            msgBox.setText(translate(
-                'PanelSample', 'Set proper name for sample! (KeyCode)'))
-            msgBox.exec()
+        if self.ui.tableWidget_attr.item(0, 0).text().strip() in ('', '---'):
+            dialogs.warn(
+                self, translate('PanelSample', 'Sample not saved'),
+                translate('PanelSample',
+                          'The sample has no name. Type it under Attributes, '
+                          'in the row KeyCode.'))
             return False
 
         # create list or R and M sequences
@@ -139,7 +234,10 @@ class PanelSample:
                             stmp.set_sapwood(src.SapWood() if src else 0)
                 if rv != '':
                     if j == 5:
-                        stmp.set_meta('pith_growth', int(rv))
+                        try:
+                            stmp.set_meta('pith_growth', int(rv))
+                        except ValueError:
+                            stmp.set_meta('Bark', rv)
                     if j > 5:
                         stmp.set_meta(self.setts.def_sample_headers[j], rv)
 
@@ -157,36 +255,43 @@ class PanelSample:
             rpaths = [os.path.join(cat_smpl, x+ext) for x in rdict.keys()]
             mpaths = [os.path.join(cat_means, x+ext) for x in mdict.keys()]
         else:
-            rpaths = [os.path.join(cat_smpl, mname+'_R'+ext)]
-            mpaths = [os.path.join(cat_means, mname+ext)]
+            # a sample without means (or without series) leaves the other
+            # file alone: it may hold means saved earlier
+            rpaths = [os.path.join(cat_smpl, mname+'_R'+ext)] if rdict else []
+            mpaths = [os.path.join(cat_means, mname+ext)] if mdict else []
 
-        if True in list(map(os.path.exists, rpaths+mpaths)):
-            ret = QMessageBox.question(
-                self, translate('PanelSample', 'Overwrite samples'),
-                translate('PanelSample', 'Overwrite measures?'),
-                QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No
-            )
-            if ret == QMessageBox.StandardButton.No:
-                return False
+        existing = [p for p in rpaths+mpaths if os.path.exists(p)]
+        if existing and not dialogs.confirm(
+                self, translate('PanelSample', 'Replace files'),
+                translate('PanelSample',
+                          'These files exist already:\n%s\n\nReplace them?')
+                % '\n'.join(existing)):
+            return False
 
         fmt = dio.format_for(ext)
         if fmt is None or fmt.writer is None:
-            msgBox = QMessageBox()
-            msgBox.setText(
+            dialogs.warn(
+                self, translate('PanelSample', 'Sample not saved'),
                 translate('PanelSample', 'Cannot save to "%s" files.') % ext)
-            msgBox.exec()
             return False
 
         if fmt.multi:
-            dio.write(rpaths[0], rdict)
-            dio.write(mpaths[0], mdict)
+            jobs = list(zip(rpaths+mpaths, [d for d in (rdict, mdict) if d]))
         else:
-            for it in mdict.values():
-                dio.write(os.path.join(cat_means, it.KeyCode() + ext),
-                          {it.KeyCode(): it})
-            for it in rdict.values():
-                dio.write(os.path.join(cat_smpl, it.KeyCode() + ext),
-                          {it.KeyCode(): it})
+            jobs = list(zip(rpaths+mpaths,
+                            [{k: v} for d in (rdict, mdict)
+                             for k, v in d.items()]))
+        try:
+            write_files(jobs)
+        except (OSError, ValueError, struct.error) as err:
+            logger.exception("saving failed")
+            dialogs.warn(
+                self, translate('PanelSample', 'Sample not saved'),
+                translate('PanelSample',
+                          'The files could not be written; the series are '
+                          'still here. Choose another folder or format and '
+                          'save again.\n\n%s') % err)
+            return False
 
         self.saved = True
 
@@ -195,11 +300,10 @@ class PanelSample:
         if len(self.test_samples) > 0:
             return True
 
-        msgBox = QMessageBox()
-        msgBox.setText(
+        dialogs.message(
+            self, translate('PanelSample', 'Sample saved'),
             translate('PanelSample', 'Saved: %d means, %d samples')
             % (len(mdict), len(rdict)))
-        msgBox.exec()
         return True
 
     @UserDecorators.should_be_closed
@@ -217,34 +321,25 @@ class PanelSample:
         else:
             paths = self.test_samples
 
-        # dict with Sequence files, readed from file
-        samps = {}
-        # list for paths with fh files, packing it in list will provide us
-        # checking on duplicates
-        fh_files = []
-        for pth in paths:
-            path = str(pth)
-            ext = os.path.splitext(path)[1].lstrip('.').lower()
-            if ext == 'fh':
-                fh_files.append(path)              # batched for KeyCode dedup
-            else:
-                fmt = dio.format_for(ext)
-                if fmt is not None and fmt.reader is not None:
-                    samps.update(dio.read(path))
-
-        if len(fh_files) > 0:
-            samps.update(classes.read_fh(fh_files))
-
-        if len(samps) > 20:
-            msgBox = QMessageBox()
-            msgBox.setText(
-                translate('PanelSample', 'You can open only 20 samples'))
-            msgBox.exec()
+        if not paths:
             return
 
-        for val in samps.values():
+        samps, errors = read_files([str(p) for p in paths])
+
+        if len(samps) > 20:
+            dialogs.warn(
+                self, translate('PanelSample', 'Nothing opened'),
+                translate('PanelSample', 'You can open only 20 samples'))
+            return
+
+        for val in samps:
             self.add_meas_to_tWMeas(val)
 
-        self.saved = False
         self.ui.statusbar.showMessage(
             translate('PanelSample', 'Loaded %d samples') % len(samps))
+        if errors:
+            dialogs.warn(
+                self, translate('PanelSample', 'Files not opened'),
+                translate('PanelSample',
+                          'These files could not be read:\n%s')
+                % '\n'.join(errors))

@@ -1,4 +1,6 @@
 from PyQt6.QtWidgets import QDialog
+
+import theme
 from ui_LDB_Ccoptions import Ui_DialogOpt
 
 
@@ -11,6 +13,7 @@ class Options(QDialog):
 
         self.ui.pushButton_cancel.clicked.connect(self.cancelm)
         self.ui.pushButton_ok.clicked.connect(self.ok)
+        theme.prepare(self)
 
     def cancelm(self):
         self.hide()

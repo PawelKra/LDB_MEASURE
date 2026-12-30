@@ -93,3 +93,24 @@ class Device():
         if self.conf.dev == "pi":
             self.ser.close()
             self.opened = 0
+
+    def discard_input(self):
+        """Drop a reply that came too late. Without this the next reading
+        would take it for its own answer and every ring would lag by one.
+        minimalmodbus does the same before each transaction."""
+        if self.conf.dev == "pi" and self.opened:
+            self.ser.reset_input_buffer()
+
+    def release(self):
+        """Close the port, whatever state it is in, so that it can be opened
+        again."""
+        port = getattr(self, "ser", None)
+        if port is None and hasattr(self, "inst"):
+            port = self.inst.serial
+        if port is not None:
+            try:
+                port.close()
+            except Exception:
+                pass                    # the cable is already gone
+        self.opened = 0
+        self.status = 0
