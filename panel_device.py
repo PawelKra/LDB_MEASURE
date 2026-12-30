@@ -31,6 +31,14 @@ SESSION_WIDGETS = (
     'label_unit', 'label_ring', 'label_year')
 
 
+# mm. How far the crank may drift between zeroing the counter and the reading
+# that checks it. The drift stays part of the next ring.
+ZERO_DRIFT = 0.05
+# mm. More than a hand turns the crank between those two moments: a counter
+# that stands still farther than this from zero did not get the command.
+ZERO_MISSED = 1.0
+
+
 def port_is_gone(err):
     '''True when the port itself failed (cable pulled, adapter dead), False
     when the counter only did not answer in time or answered nonsense.'''
@@ -188,38 +196,49 @@ class PanelDevice:
             self.dev.return_to(origin)
         self.update_session_state()
 
-    def counter_shows_zero(self):
-        '''Read the counter after it was told to go to zero: a lost command
-        would make the next width too large. 0.05 mm is left for a crank
-        that is not quite still.'''
+    def counter_position(self):
+        '''Where the counter stands now, in impulses.'''
         self.dev.discard_input()
-        for _ in range(3):
-            self.dev.read_measurement()
-            if (abs(signed(self.dev.origin()))
-                    <= 0.05 * float(self.setts.impulses)):
-                return True
-        return False
+        self.dev.read_measurement()
+        return signed(self.dev.origin())
+
+    def zero_counter(self):
+        '''Set the counter to zero and read it to see that it is there: a
+        lost command would make the next width too large. False when it is
+        not at zero, an exception when it does not answer.
+
+        The next ring is measured from zero and not from the position read
+        here, so a crank that has already moved a little loses nothing.
+        '''
+        mm = float(self.setts.impulses)
+
+        def at_zero(position):
+            return position is not None and abs(position) <= ZERO_DRIFT * mm
+
+        self.dev.set_zeros()
+        try:
+            first = self.counter_position()
+        except Exception as err:
+            if port_is_gone(err):
+                raise
+            first = None                # one missed answer
+        if not at_zero(first):
+            # a late reply to an earlier command is not repeated
+            position = self.counter_position()
+            if not at_zero(position):
+                if position != first or abs(position) <= ZERO_MISSED * mm:
+                    # perhaps the command was heard and the crank turned
+                    # since: zeroing again would cut that off the next ring
+                    return False
+                self.dev.set_zeros()
+                if not at_zero(self.counter_position()):
+                    return False
+        self.dev.return_to(0)
+        return True
 
     def confirm_position(self):
         '''The user has put the crank at the end of the last ring.'''
         if not self.opened or not self.setup_device():
-            return
-        try:
-            at_zero = self.testrun or self.counter_shows_zero()
-        except Exception as err:
-            self.forget_positions()
-            self.counter_failed(err, translate(
-                'PanelDevice',
-                'The counter did not answer, so the position is not set. '
-                'Leave the crank where it is and try again.'))
-            return
-        if not at_zero:
-            dialogs.warn(
-                self, translate('PanelDevice', 'Position of the crank'),
-                translate('PanelDevice',
-                          'The counter did not go to zero, so the position '
-                          'is not set. Leave the crank where it is and press '
-                          'the button again.'))
             return
         self.counter_is_zero()
         self.update_session_state()
@@ -321,8 +340,7 @@ class PanelDevice:
             return
         origin = self.dev.origin()
         try:
-            if self.read_failed:
-                self.dev.discard_input()
+            self.dev.discard_input()
             meas = self.dev.read_measurement()
         except Exception as err:
             self.counter_failed(err, self.port_lost_text()
@@ -498,15 +516,15 @@ class PanelDevice:
 
     def setup_device(self):
         '''Set the counter to zero. Opens the port again first when it was
-        not found before. False when there is no working counter.'''
+        not found before. False, after a message, when there is no working
+        counter or it does not stand at zero.'''
         if self.testrun:
             return True
         if self.dev.status == 0 or self.read_failed:
             self.connect_counter()
         if self.dev.status != 0:
             try:
-                self.dev.set_zeros()
-                return True
+                at_zero = self.zero_counter()
             except Exception as err:
                 logger.error("counter failed: %r", err)
                 self.dev.status = 0
@@ -515,6 +533,10 @@ class PanelDevice:
                     self.read_failed = self.port_lost = True
                     self.forget_positions()
                 self.update_session_state()
+            else:
+                if not at_zero:
+                    self.zero_refused()
+                return at_zero
         dialogs.warn(
             self, translate('PanelDevice', 'No reply from the counter'),
             translate('PanelDevice',
@@ -522,3 +544,24 @@ class PanelDevice:
                       'is switched on, then try again. If the port has '
                       'changed, set it in Settings.'))
         return False
+
+    def zero_refused(self):
+        '''The counter answers but does not stand at zero.'''
+        if self.opened:
+            self.read_failed = self.port_lost = False
+            self.forget_positions()
+            self.update_session_state()
+            self.ask_for_position(translate(
+                'PanelDevice',
+                'The counter did not go to zero, or the crank was turning at '
+                'that moment, so the position is not set. The rings recorded '
+                'so far stay.'))
+            return
+        dialogs.warn(
+            self, translate('PanelDevice', 'Position of the crank'),
+            translate('PanelDevice',
+                      'The counter did not go to zero, or the crank was '
+                      'turning at that moment, so measuring has not '
+                      'started.\n\n'
+                      'Put the crank where the next ring begins, keep it '
+                      'still and press the button again.'))

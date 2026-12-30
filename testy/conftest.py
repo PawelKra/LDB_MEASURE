@@ -79,7 +79,9 @@ class FakeCounter:
     (units of 1/100 mm; negative is backwards). Every ``read_measurement()``
     pops the next one and returns the distance from the origin, as
     ``Device.read_measurement`` does. An empty script leaves the crank where
-    it is - the app treats that as "no movement" and records nothing.
+    it is - the app treats that as "no movement" and records nothing. The
+    reading that checks the counter right after ``set_zeros()`` is not a key
+    press and takes nothing from the script.
     """
 
     def __init__(self, readings=None):
@@ -94,6 +96,7 @@ class FakeCounter:
         self.reads = 0           # how many times read_measurement() was called
         self.error = None        # raised instead of the next reading
         self.discarded = 0       # how many times discard_input() was called
+        self._just_zeroed = False
 
     def feed(self, *values):
         """Queue more increments for subsequent read_measurement() calls."""
@@ -104,7 +107,9 @@ class FakeCounter:
         if self.error is not None:
             err, self.error = self.error, None
             raise err
-        self.readingA += self._script.pop(0) if self._script else 0
+        checking, self._just_zeroed = self._just_zeroed, False
+        if self._script and not checking:
+            self.readingA += self._script.pop(0)
         self.reading = abs(self.readingA - self.readingB)
         self.readingB = self.readingA
         return self.reading
@@ -118,6 +123,7 @@ class FakeCounter:
     def set_zeros(self):
         self.zeroed += 1
         self.readingA = self.readingB = 0
+        self._just_zeroed = True
 
     def discard_input(self):
         self.discarded += 1

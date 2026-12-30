@@ -11,7 +11,10 @@ names, so TSAP and other programs find them:
                               ring; dplR and fellingdater read it as the
                               pith offset
     DeltaMissingRingsBefore   uncertainty of an estimated MissingRingsBefore
-    MissingRingsAfter         rings seen after the last measured one
+    MissingRingsAfter         rings seen after the last measured one, as
+                              fellingdater reads it; TSAP labels it "missing
+                              rings to bark", which is the same number only
+                              when the waney edge is present
 
 MissingRingsBefore always reaches to the pith. Without the pith on the sample
 it is an estimate that includes the unmeasured rings that were counted; their
@@ -31,11 +34,13 @@ KEYS = (PITH, WANEY, BARK, BEFORE, BEFORE_ERROR, AFTER, INNER)
 
 YES, NO, UNSURE = 'yes', 'no', 'unsure'
 
-# written when the user chooses a state; a code read from a file (WaldKante
-# has several for "present", such as WKE and WKF) stays until then
+# Written when the user chooses a state; a code read from a file stays until
+# then. The codes are those of the list of TSAP header entries (F. Rinn, 2008).
+# For WaldKante it has WKE (earlywood), WKL (latewood), WKX (season unknown),
+# WK? (indistinct) and --- (none).
 _CODES = {
     PITH: {YES: 'P', NO: '-'},
-    WANEY: {YES: 'WK', NO: '---', UNSURE: 'WK?'},
+    WANEY: {YES: 'WKX', NO: '---', UNSURE: 'WK?'},
     BARK: {YES: 'B', NO: '-'},
 }
 _BY_LOWER = {key.lower(): key for key in KEYS}
@@ -54,6 +59,8 @@ def _state(seq, key):
         return NO
     if '?' in raw and UNSURE in _CODES[key]:
         return UNSURE
+    if key == WANEY and not raw.upper().startswith('WK'):
+        return None                     # a code of another program, as +10
     return YES
 
 
@@ -91,10 +98,10 @@ def _choose(seq, key, state):
     """Store a state under its code; the one the file had for that state is
     used again when the user comes back to it."""
     raw, old = seq.sample.get(key), _state(seq, key)
-    if old is not None:
+    if raw is not None:
         seq.edge_memory[key, old] = raw
-    _put(seq, key, None if state is None else
-         seq.edge_memory.get((key, state), _CODES[key][state]))
+    _put(seq, key, seq.edge_memory.get(
+        (key, state), None if state is None else _CODES[key][state]))
 
 
 def store(seq, name, value):

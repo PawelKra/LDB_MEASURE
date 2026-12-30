@@ -908,105 +908,89 @@
 </context><context>
     <name>PanelDevice</name>
     <message>
-        <location filename="../panel_device.py" line="81" />
+        <location filename="../panel_device.py" line="89" />
         <source>MEASURING %s</source>
         <translation>POMIAR %s</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="83" />
+        <location filename="../panel_device.py" line="91" />
         <source>NO REPLY - %s</source>
         <translation>BRAK ODPOWIEDZI - %s</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="85" />
+        <location filename="../panel_device.py" line="93" />
         <source>SET POSITION - %s</source>
         <translation>USTAW POZYCJĘ - %s</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="87" />
+        <location filename="../panel_device.py" line="95" />
         <source>Not measuring</source>
         <translation>Pomiar zatrzymany</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="89" />
+        <location filename="../panel_device.py" line="97" />
         <source>Counter not connected</source>
         <translation>Brak licznika</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="121" />
+        <location filename="../panel_device.py" line="129" />
         <source>Go back to the end of ring %d,
 then press here</source>
         <translation>Wróć na koniec słoja %d
 i naciśnij tutaj</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="123" />
+        <location filename="../panel_device.py" line="131" />
         <source>Go to the start of the first ring,
 then press here</source>
         <translation>Ustaw początek pierwszego słoja
 i naciśnij tutaj</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="149" />
+        <location filename="../panel_device.py" line="157" />
         <source>Ring %d</source>
         <translation>Słój %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="151" />
+        <location filename="../panel_device.py" line="159" />
         <source>Year %d</source>
         <translation>Rok %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="155" />
+        <location filename="../panel_device.py" line="163" />
         <source>No rings yet</source>
         <translation>Brak słojów</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="211" />
-        <source>The counter did not answer, so the position is not set. Leave the crank where it is and try again.</source>
-        <translation>Licznik nie odpowiedział, więc pozycja nie jest ustawiona. Nie ruszaj korby i spróbuj ponownie.</translation>
-    </message>
-    <message>
-        <location filename="../panel_device.py" line="295" />
-        <location filename="../panel_device.py" line="218" />
-        <source>Position of the crank</source>
-        <translation>Pozycja korby</translation>
-    </message>
-    <message>
-        <location filename="../panel_device.py" line="219" />
-        <source>The counter did not go to zero, so the position is not set. Leave the crank where it is and press the button again.</source>
-        <translation>Licznik się nie wyzerował, więc pozycja nie jest ustawiona. Nie ruszaj korby i naciśnij przycisk jeszcze raz.</translation>
-    </message>
-    <message>
-        <location filename="../panel_device.py" line="227" />
+        <location filename="../panel_device.py" line="246" />
         <source>Position set. Turn the crank to the end of the next ring, then press Space</source>
         <translation>Pozycja ustawiona. Przesuń korbą na koniec następnego słoja i naciśnij spację</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="239" />
+        <location filename="../panel_device.py" line="258" />
         <source>The counter is connected again</source>
         <translation>Licznik znów jest połączony</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="519" />
-        <location filename="../panel_device.py" line="313" />
-        <location filename="../panel_device.py" line="278" />
-        <location filename="../panel_device.py" line="243" />
+        <location filename="../panel_device.py" line="541" />
+        <location filename="../panel_device.py" line="332" />
+        <location filename="../panel_device.py" line="297" />
+        <location filename="../panel_device.py" line="262" />
         <source>No reply from the counter</source>
         <translation>Licznik nie odpowiada</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="244" />
+        <location filename="../panel_device.py" line="263" />
         <source>The counter was not found. Check the cable and that the counter is switched on, then try again. The rings recorded so far stay.</source>
         <translation>Nie znaleziono licznika. Sprawdź kabel i czy licznik jest włączony, potem spróbuj ponownie. Zapisane dotąd słoje zostają.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="256" />
+        <location filename="../panel_device.py" line="275" />
         <source>Turn the crank to the end of a ring, then press Space</source>
         <translation>Kręć korbą do końca słoja, potem naciśnij spację</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="282" />
+        <location filename="../panel_device.py" line="301" />
         <source>The connection to the counter is lost, so this ring was not recorded. Rings recorded so far: %d.
 
 1. Check the cable.
@@ -1019,22 +1003,28 @@ i naciśnij tutaj</translation>
 3. Wróć na koniec ostatniego zapisanego słoja i potwierdź pozycję.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="296" />
+        <location filename="../panel_device.py" line="561" />
+        <location filename="../panel_device.py" line="314" />
+        <source>Position of the crank</source>
+        <translation>Pozycja korby</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="315" />
         <source>Go back to the end of ring %d and press the button that says so.</source>
         <translation>Wróć na koniec słoja %d i naciśnij przycisk z tym poleceniem.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="299" />
+        <location filename="../panel_device.py" line="318" />
         <source>Go to the start of the first ring and press the button that says so.</source>
         <translation>Ustaw początek pierwszego słoja i naciśnij przycisk z tym poleceniem.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="317" />
+        <location filename="../panel_device.py" line="336" />
         <source>The program does not know where this ring begins, so nothing was recorded.</source>
         <translation>Program nie wie, gdzie zaczyna się ten słój, więc nic nie zapisał.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="330" />
+        <location filename="../panel_device.py" line="348" />
         <source>The counter did not answer, so this ring was not recorded. Rings recorded so far: %d.
 
 Leave the crank where it is and press Read ring again.</source>
@@ -1043,59 +1033,73 @@ Leave the crank where it is and press Read ring again.</source>
 Nie ruszaj korby i jeszcze raz naciśnij Odczytaj słój.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="344" />
+        <location filename="../panel_device.py" line="362" />
         <source>The counter seems to have started again from zero, so this ring was not recorded.</source>
         <translation>Licznik prawdopodobnie zaczął liczyć od zera, więc ten słój nie został zapisany.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="359" />
+        <location filename="../panel_device.py" line="377" />
         <source>The counter answers again. Check the width of this ring.</source>
         <translation>Licznik znów odpowiada. Sprawdź szerokość tego słoja.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="368" />
+        <location filename="../panel_device.py" line="386" />
         <source>The crank has not moved since the last ring: nothing recorded</source>
         <translation>Korba nie ruszyła się od ostatniego słoja: nic nie zapisano</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="405" />
+        <location filename="../panel_device.py" line="423" />
         <source>Ring %d deleted. Where it began is not known: set the position</source>
         <translation>Słój %d usunięty. Program nie wie, gdzie się zaczynał: ustaw pozycję</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="408" />
+        <location filename="../panel_device.py" line="426" />
         <source>Ring %d deleted. The next reading is measured from where it began</source>
         <translation>Słój %d usunięty. Następny odczyt liczy się od miejsca, w którym się zaczynał</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="425" />
+        <location filename="../panel_device.py" line="443" />
         <source>Sapwood</source>
         <translation>Biel</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="426" />
+        <location filename="../panel_device.py" line="444" />
         <source>Sapwood: "%s" is not a ring number between 0 and %d (the last heartwood ring, counted from the start of the series).</source>
         <translation>Biel: „%s” nie jest numerem słoja od 0 do %d (ostatni słój twardzieli, licząc od początku serii).</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="455" />
+        <location filename="../panel_device.py" line="473" />
         <source>Series %s ended. Rings: %d</source>
         <translation>Zakończono serię %s. Słoje: %d</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="465" />
+        <location filename="../panel_device.py" line="483" />
         <source>Erase all rings</source>
         <translation>Wymaż wszystkie słoje</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="466" />
+        <location filename="../panel_device.py" line="484" />
         <source>Erase every ring of %s and start again from zero? Rings: %d. This cannot be undone.</source>
         <translation>Wymazać wszystkie słoje serii %s i zacząć od zera? Słoje: %d. Tego nie da się cofnąć.</translation>
     </message>
     <message>
-        <location filename="../panel_device.py" line="520" />
+        <location filename="../panel_device.py" line="542" />
         <source>No device found. Check the cable and that the counter is switched on, then try again. If the port has changed, set it in Settings.</source>
         <translation>Nie znaleziono licznika. Sprawdź kabel i czy licznik jest włączony, potem spróbuj ponownie. Jeśli zmienił się port, ustaw go w Ustawieniach.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="554" />
+        <source>The counter did not go to zero, or the crank was turning at that moment, so the position is not set. The rings recorded so far stay.</source>
+        <translation>Licznik się nie wyzerował albo korba była wtedy w ruchu, więc pozycja nie jest ustawiona. Zapisane dotąd słoje zostają.</translation>
+    </message>
+    <message>
+        <location filename="../panel_device.py" line="562" />
+        <source>The counter did not go to zero, or the crank was turning at that moment, so measuring has not started.
+
+Put the crank where the next ring begins, keep it still and press the button again.</source>
+        <translation>Licznik się nie wyzerował albo korba była wtedy w ruchu, więc pomiar się nie zaczął.
+
+Ustaw korbę tam, gdzie zaczyna się następny słój, nie ruszaj nią i naciśnij przycisk jeszcze raz.</translation>
     </message>
 </context><context>
     <name>PanelEdges</name>

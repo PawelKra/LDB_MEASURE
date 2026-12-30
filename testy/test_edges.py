@@ -87,7 +87,11 @@ def seq(**sample):
     ("Bark", "bark", "wk", edges.YES), ("WaldKante", "waney", "---", edges.NO),
     ("WaldKante", "waney", "WKE", edges.YES),
     ("WaldKante", "waney", "WKF", edges.YES),
-    ("WaldKante", "waney", "WK?", edges.UNSURE)])
+    ("WaldKante", "waney", "WKL", edges.YES),
+    ("WaldKante", "waney", "WK", edges.YES),
+    ("WaldKante", "waney", "WK?", edges.UNSURE),
+    ("WaldKante", "waney", "+10", None),
+    ("WaldKante", "waney", "A", None)])
 def test_states_read_from_files(key, name, raw, state):
     assert edges.read(seq(**{key: raw}))[name] == state
 
@@ -101,7 +105,7 @@ def test_choosing_the_same_state_keeps_the_code_of_the_file():
     assert s.sample["WaldKante"] == "WKE"
     s = seq()
     edges.store(s, "waney", edges.YES)
-    assert s.sample["WaldKante"] == "WK"
+    assert s.sample["WaldKante"] == "WKX"
 
 
 @pytest.mark.parametrize("pith, inner, to_pith, before, own", [
@@ -395,3 +399,11 @@ def test_dashes_of_tsap_are_no_reason_for_a_warning():
     assert not edges.recorded(s)
     edges.store(s, "outer", 0)
     assert edges.recorded(s)
+
+
+def test_unknown_waney_code_survives_a_change_and_back():
+    s = seq(WaldKante="+10")
+    edges.store(s, "waney", edges.YES)
+    assert s.sample["WaldKante"] == "WKX"
+    edges.store(s, "waney", None)
+    assert s.sample["WaldKante"] == "+10"

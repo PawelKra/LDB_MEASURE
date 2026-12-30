@@ -252,8 +252,9 @@ def test_missed_answer_keeps_the_session_and_can_be_repeated(
     assert main_window.session_state() == 'lost'
     assert main_window.opened is seq and seq.measurements() == [100]
 
+    discarded = fake_counter.discarded
     more(main_window, 77)
-    assert fake_counter.discarded == 1        # a late answer is thrown away
+    assert fake_counter.discarded == discarded + 1  # a late answer is dropped
     assert seq.measurements() == [100, 77]
     assert main_window.session_state() == 'measuring'
 
@@ -633,6 +634,7 @@ def test_failed_erase_does_not_turn_the_counter_total_into_a_ring(
     conf = ReadConfig('')
     conf.dev, conf.impulses = 'wo', 800
     main_window.dev = devices.Device(conf)
+    inst.read_register.return_value = 0
     click(main_window.ui.pushButton_new_sequence)
     inst.read_register.side_effect = [800, 0]
     click(main_window.ui.pushButton_read_measure)

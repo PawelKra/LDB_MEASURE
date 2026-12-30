@@ -189,6 +189,12 @@ to zero there; until then nothing is recorded, so no false width can appear.
 The same button comes when the program cannot know where a ring begins, for
 example after **Delete last ring** on rings measured before **Continue**.
 
+**New series**, **Continue**, **Erase all** and the position button read the
+counter once after zeroing it. If it does not stand at zero, or does not
+answer, measuring does not start, a message says what to do and the rings
+stay. A turn of up to 0.05 mm in that moment is accepted and stays in the next
+ring.
+
 ### After a crash
 
 Every ring and every edit that is not saved yet is also in a recovery file,
@@ -210,7 +216,7 @@ never change. `.txt` and `.avr` cannot hold it, and saving says so.
 | in the panel | `.fh` field | value |
 |---|---|---|
 | Pith | `Pith` | `P` present, `-` absent |
-| Waney edge | `WaldKante` | `WK` present, `---` absent, `WK?` uncertain |
+| Waney edge | `WaldKante` | `WKX` present, `---` absent, `WK?` uncertain |
 | Bark | `Bark` | `B` present, `-` absent |
 | Not measured, inner end | with the pith `MissingRingsBefore`, else `UnmeasuredRingsBefore` | rings counted |
 | To the pith, give or take | `MissingRingsBefore`, `DeltaMissingRingsBefore` | estimate, unmeasured rings included |
